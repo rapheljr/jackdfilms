@@ -11,7 +11,7 @@ node_modules/
 dist/
 
 # Downloaded third-party reference footage & generated heavy renders
-references/
+/references/
 **/output/
 **/out/
 **/stills/
