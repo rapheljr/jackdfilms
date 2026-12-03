@@ -20,8 +20,8 @@ npm run build
 npm run build && npm run preview -- --port 4175 &
 ../.venv/bin/python scripts/verify_scene.py /tmp/brand_xray_verify
 
-# 3. Render ONE 840-frame clean 3D pass + EN & ML HarfBuzz caption plates → dual -14 LUFS MP4s
-../.venv/bin/python scripts/render_dual.py /tmp/brand_xray_render
+# 3. Render ONE 840-frame clean 3D pass (Metal GPU + 4 workers) + EN & ML captions → dual -14 LUFS MP4s
+../.venv/bin/python scripts/render_dual.py /tmp/brand_xray_render --workers 4 --angle auto
 ```
 
 Outputs:
