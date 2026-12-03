@@ -70,7 +70,97 @@ def mix_into(buf, start_sec, samples, gain=1.0):
             buf[idx] += s * gain
 
 
-def synthesize_with_timeout(client, model, voice, text, out_raw_wav, timeout_s=20):
+ML_SEGMENTS = [
+    (0.08, 2.55, "സ്പേസിൽ സോഡ കുടിച്ചാൽ ഏമ്പക്കം വിടാൻ പറ്റില്ല."),
+    (2.65, 4.45, "കമാൻഡർ മുന്നറിയിപ്പ് കൊടുത്തതാണ്."),
+    (4.65, 7.95, "ഭൂമിയിൽ ഗ്രാവിറ്റി കാരണം ലിക്വിഡ് താഴെ നിൽക്കും, ഗ്യാസ് പുറത്തുപോകും."),
+    (8.05, 9.95, "സീറോ-ജിയിൽ എല്ലാം കൂടി കലരും."),
+    (10.05, 12.85, "ഏമ്പക്കം വിടാൻ നോക്കിയാൽ പകരം സോഡ ചീറ്റിത്തെറിക്കും!"),
+    (13.05, 14.90, "ഇപ്പോ ദാ സീലിംഗ് തുടയ്ക്കേണ്ടി വന്നു."),
+]
+
+
+def split_wav_into_slots(src_wav, segments, out_dir):
+    """Split single-shot TTS WAV at pauses via ffmpeg silencedetect or numpy energy and fit each slot."""
+    import numpy as np
+    import soundfile as sf
+
+    y, sr = sf.read(src_wav)
+    if y.ndim > 1:
+        y = y.mean(axis=1)
+    # Resample cleanly via ffmpeg already to SR mono before calling, or verify sr == SR
+    if sr != SR:
+        tmp48 = os.path.join(out_dir, "ml_48k.wav")
+        run(["ffmpeg", "-y", "-i", src_wav, "-ar", str(SR), "-ac", "1", tmp48])
+        y, sr = sf.read(tmp48)
+
+    # Energy-based silence splitting (window 20ms, threshold -34 dB below peak)
+    win = int(0.02 * SR)
+    peak = max(1e-6, float(np.abs(y).max()))
+    thresh = peak * 0.022
+    active = np.abs(y) > thresh
+    # Bridge small consonantal dips (< 180 ms)
+    min_gap = int(0.18 * SR)
+    spans = []
+    in_seg = False
+    start = 0
+    gap_count = 0
+    for idx in range(0, len(y), win):
+        block_on = bool(np.any(active[idx : idx + win]))
+        if block_on:
+            if not in_seg:
+                start = max(0, idx - win)
+                in_seg = True
+            gap_count = 0
+        elif in_seg:
+            gap_count += win
+            if gap_count >= min_gap:
+                spans.append([start, min(len(y), idx - gap_count + win)])
+                in_seg = False
+                gap_count = 0
+    if in_seg:
+        spans.append([start, len(y)])
+
+    # Merge closest spans if > len(segments)
+    while len(spans) > len(segments):
+        gaps = [(spans[i + 1][0] - spans[i][1], i) for i in range(len(spans) - 1)]
+        _, i_min = min(gaps)
+        spans[i_min][1] = spans[i_min + 1][1]
+        spans.pop(i_min + 1)
+
+    # Split longest spans proportionally if < len(segments)
+    if len(spans) < len(segments):
+        non_silent = np.concatenate([y[s:e] for s, e in spans]) if spans else y
+        tot_chars = sum(len(seg[2]) for seg in segments)
+        cur = 0
+        spans = []
+        for idx, (_, _, txt) in enumerate(segments):
+            share = int(round(len(non_silent) * (len(txt) / tot_chars)))
+            end = len(non_silent) if idx == len(segments) - 1 else min(len(non_silent), cur + share)
+            spans.append([cur, end])
+            cur = end
+        y = non_silent
+
+    vo = [0.0] * NUM_SAMPLES
+    for idx, (bounds, (t0, t1, txt)) in enumerate(zip(spans, segments)):
+        seg_audio = y[bounds[0] : bounds[1]].astype(np.float64)
+        seg_in = os.path.join(out_dir, f"ml_seg_{idx}.wav")
+        seg_fit = os.path.join(out_dir, f"ml_seg_{idx}_fit.wav")
+        sf.write(seg_in, seg_audio, SR)
+        raw_dur = len(seg_audio) / SR
+        slot_dur = t1 - t0
+        if raw_dur > slot_dur and slot_dur > 0.4:
+            tempo = min(1.45, raw_dur / slot_dur)
+            run(["ffmpeg", "-y", "-i", seg_in, "-af", f"atempo={tempo:.3f}", "-ar", str(SR), "-ac", "1", seg_fit])
+            chunk = read_wav_mono(seg_fit)
+        else:
+            chunk = read_wav_mono(seg_in)
+        print(f"  ML seg {idx+1} [{t0:.2f}s..{t1:.2f}s] dur={len(chunk)/SR:.2f}s: {txt}", flush=True)
+        mix_into(vo, t0, chunk, gain=0.95)
+    return vo
+
+
+def synthesize_with_timeout(client, model, voice, text, out_raw_wav, timeout_s=25, style="brisk, witty, expressive YouTube Shorts storyteller, playful comedic timing"):
     def _alarm(signum, frame):
         raise TimeoutError(f"TTS request exceeded {timeout_s}s")
 
@@ -86,7 +176,7 @@ def synthesize_with_timeout(client, model, voice, text, out_raw_wav, timeout_s=2
                     "text": text,
                     "annotations": [{
                         "type": "speech_metadata",
-                        "style": "brisk, witty, expressive YouTube Shorts storyteller, playful comedic timing",
+                        "style": style,
                     }],
                 }],
             }],
@@ -106,20 +196,26 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("out_dir", nargs="?", default="build_audio")
     parser.add_argument("--voice", default="Puck")
+    parser.add_argument("--lang", choices=("en", "ml"), default="en")
     args = parser.parse_args()
 
     out_dir = args.out_dir
     os.makedirs(out_dir, exist_ok=True)
 
     api_key = load_env_key()
-    full_script = (
-        "If you drink soda in space, you can't burp. "
-        "The commander warned him. "
-        "On Earth, gravity pulls liquid down, letting gas escape. "
-        "In zero-G, it all mixes. "
-        "Try to burp, and soda blasts out instead. "
-        "Now he's cleaning the ceiling."
-    )
+    if args.lang == "ml":
+        full_script = " ... ".join(seg[2] for seg in ML_SEGMENTS)
+        style_hint = "natural, expressive Malayalam YouTube Shorts storyteller, clear pronunciation, crisp brief pause at each ellipsis"
+    else:
+        full_script = (
+            "If you drink soda in space, you can't burp. "
+            "The commander warned him. "
+            "On Earth, gravity pulls liquid down, letting gas escape. "
+            "In zero-G, it all mixes. "
+            "Try to burp, and soda blasts out instead. "
+            "Now he's cleaning the ceiling."
+        )
+        style_hint = "brisk, witty, expressive YouTube Shorts storyteller, playful comedic timing"
     full_src = os.path.join(out_dir, "vo_full_src.wav")
     full_48k = os.path.join(out_dir, "vo_full_48k.wav")
     full_fit = os.path.join(out_dir, "vo_full_fit.wav")
@@ -130,12 +226,12 @@ def main():
         from google.genai import types
         client = genai.Client(
             api_key=api_key,
-            http_options=types.HttpOptions(api_version="v1beta", timeout=15_000),
+            http_options=types.HttpOptions(api_version="v1beta", timeout=20_000),
         )
         for model in ("gemini-3.8-flash-lite-tts", "gemini-3.8-flash-tts"):
             try:
-                print(f"Trying {model} (voice={args.voice})...", flush=True)
-                synthesize_with_timeout(client, model, args.voice, full_script, full_src, timeout_s=20)
+                print(f"Trying {model} (voice={args.voice}, lang={args.lang})...", flush=True)
+                synthesize_with_timeout(client, model, args.voice, full_script, full_src, timeout_s=25, style=style_hint)
                 synthesized = True
                 print(f"Success with {model}", flush=True)
                 break
@@ -143,12 +239,14 @@ def main():
                 print(f"{model} skipped ({e})", flush=True)
 
     if not synthesized:
+        if args.lang == "ml":
+            raise RuntimeError("Malayalam TTS requires Gemini API (no macOS fallback voice installed)")
         print("Falling back to macOS say (Daniel -r 200) due to TTS rate limit", flush=True)
         aiff_src = os.path.join(out_dir, "vo_full_src.aiff")
         run(["say", "-v", "Daniel", "-r", "200", "-o", aiff_src, full_script])
         full_src = aiff_src
 
-    # Trim silence and fit cleanly into ~14.4s narration window
+    # Trim outer silence
     run([
         "ffmpeg", "-y", "-i", full_src,
         "-af", "silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse",
@@ -158,13 +256,16 @@ def main():
     raw_dur = len(raw_samples) / SR
     print(f"Raw TTS duration: {raw_dur:.2f}s", flush=True)
 
-    if raw_dur > 14.3:
-        tempo = min(1.5, raw_dur / 14.3)
-        run(["ffmpeg", "-y", "-i", full_48k, "-af", f"atempo={tempo:.3f}", "-ar", str(SR), "-ac", "1", full_fit])
-        raw_samples = read_wav_mono(full_fit)
+    if args.lang == "ml":
+        vo = split_wav_into_slots(full_48k, ML_SEGMENTS, out_dir)
+    else:
+        if raw_dur > 14.3:
+            tempo = min(1.5, raw_dur / 14.3)
+            run(["ffmpeg", "-y", "-i", full_48k, "-af", f"atempo={tempo:.3f}", "-ar", str(SR), "-ac", "1", full_fit])
+            raw_samples = read_wav_mono(full_fit)
 
-    vo = [0.0] * NUM_SAMPLES
-    mix_into(vo, 0.08, raw_samples, gain=0.92)
+        vo = [0.0] * NUM_SAMPLES
+        mix_into(vo, 0.08, raw_samples, gain=0.92)
 
     # Event-locked cartoon-cinematic Foley & playful sci-fi pulse
     rng = random.Random(101)

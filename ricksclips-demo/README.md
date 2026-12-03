@@ -17,10 +17,14 @@ npm run build
 
 ## Audio Generation
 
-Generates single-shot Gemini `gemini-3.8-flash-lite-tts` (`Puck`) voiceover mixed with procedural Foley and `-14 LUFS` loudnorm mastering:
+Generates single-shot Gemini `gemini-3.8-flash-lite-tts` (`Puck`) voiceover (`en` or shot-aligned `ml` Malayalam) mixed with procedural Foley and `-14 LUFS` loudnorm mastering:
 
 ```bash
-../.venv/bin/python scripts/generate_audio.py /tmp/ricks_audio --voice Puck
+# English
+../.venv/bin/python scripts/generate_audio.py /tmp/ricks_audio --voice Puck --lang en
+
+# Malayalam (slot-aligned to the 5 visual beats)
+../.venv/bin/python scripts/generate_audio.py /tmp/ricks_audio_ml --voice Puck --lang ml
 ```
 
 ## Playwright Verification & MP4 Render
