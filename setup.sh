@@ -11,6 +11,7 @@ for arg in "$@"; do
     --check)
       command -v node >/dev/null || { echo "Missing node (20+)"; exit 1; }
       command -v ffmpeg >/dev/null || { echo "Missing ffmpeg (7+)"; exit 1; }
+      command -v git >/dev/null || { echo "Missing git"; exit 1; }
       command -v uv >/dev/null || command -v python3 >/dev/null || { echo "Missing uv or python3"; exit 1; }
       echo "System tools OK: $(node -v), $(ffmpeg -version | head -n 1)"
       exit 0
@@ -21,6 +22,7 @@ done
 echo "==> Checking system prerequisites"
 command -v node >/dev/null || { echo "Error: Node.js 20+ required"; exit 1; }
 command -v ffmpeg >/dev/null || { echo "Error: ffmpeg 7+ required"; exit 1; }
+command -v git >/dev/null || { echo "Error: git required"; exit 1; }
 
 echo "==> Creating Python environment (.venv)"
 if command -v uv >/dev/null; then
@@ -42,16 +44,44 @@ if [ ! -f "$ROOT/.env" ]; then
 fi
 
 if [ "$INSTALL_SKILLS" -eq 1 ]; then
-  echo "==> Installing agent skills into $SKILLS_DIR"
+  echo "==> Installing full 21-skill video/motion stack into $SKILLS_DIR"
   mkdir -p "$SKILLS_DIR"
+  TMP_SKILLS="$(mktemp -d)"
+  trap 'rm -rf "$TMP_SKILLS"' EXIT
 
-  # 1. librosa-beatsync (workspace-bundled -> global)
-  rm -rf "$SKILLS_DIR/librosa-beatsync"
-  cp -R "$ROOT/.agents/skills/librosa-beatsync" "$SKILLS_DIR/librosa-beatsync"
+  # 1. Workspace-bundled skills (librosa-beatsync, shot-director)
+  for local_skill in librosa-beatsync shot-director; do
+    rm -rf "$SKILLS_DIR/$local_skill"
+    cp -R "$ROOT/.agents/skills/$local_skill" "$SKILLS_DIR/$local_skill"
+  done
 
-  # 2. pixelfx
+  # 2. 13 Three.js skills (CloudAI-X/threejs-skills)
+  git clone --quiet --depth 1 https://github.com/CloudAI-X/threejs-skills.git "$TMP_SKILLS/threejs-skills"
+  for d in "$TMP_SKILLS/threejs-skills/skills"/threejs-*; do
+    name="$(basename "$d")"
+    rm -rf "$SKILLS_DIR/$name"
+    cp -R "$d" "$SKILLS_DIR/$name"
+  done
+
+  # 3. watch (bradautomates/claude-video)
+  git clone --quiet --depth 1 https://github.com/bradautomates/claude-video.git "$TMP_SKILLS/claude-video"
+  rm -rf "$SKILLS_DIR/watch"
+  cp -R "$TMP_SKILLS/claude-video/skills/watch" "$SKILLS_DIR/watch"
+
+  # 4. rea-video (JuneYaooo/rea-video)
+  git clone --quiet --depth 1 https://github.com/JuneYaooo/rea-video.git "$TMP_SKILLS/rea-video"
+  rm -rf "$SKILLS_DIR/rea-video"
+  cp -R "$TMP_SKILLS/rea-video/skills/rea-video" "$SKILLS_DIR/rea-video"
+
+  # 5. webapp-testing (anthropics/skills sparse checkout)
+  git clone --quiet --depth 1 --filter=blob:none --sparse https://github.com/anthropics/skills.git "$TMP_SKILLS/anthropic-skills"
+  git -C "$TMP_SKILLS/anthropic-skills" sparse-checkout set skills/webapp-testing
+  rm -rf "$SKILLS_DIR/webapp-testing"
+  cp -R "$TMP_SKILLS/anthropic-skills/skills/webapp-testing" "$SKILLS_DIR/webapp-testing"
+
+  # 6. pixelfx (patch-gg/pixelfx)
   if [ ! -d "$HOME/pixelfx/.git" ]; then
-    git clone --depth 1 https://github.com/patch-gg/pixelfx.git "$HOME/pixelfx"
+    git clone --quiet --depth 1 https://github.com/patch-gg/pixelfx.git "$HOME/pixelfx"
   fi
   mkdir -p "$SKILLS_DIR/pixelfx"
   ln -sf "$HOME/pixelfx/skills/pixelfx/SKILL.md" "$SKILLS_DIR/pixelfx/SKILL.md"
@@ -59,12 +89,12 @@ if [ "$INSTALL_SKILLS" -eq 1 ]; then
     ln -sfn "$HOME/pixelfx/$item" "$SKILLS_DIR/pixelfx/$item"
   done
 
-  # 3. video-shotcraft
+  # 7. video-shotcraft (Vincentwei1021/video-shotcraft)
   if [ ! -d "$SKILLS_DIR/video-shotcraft/.git" ]; then
-    git clone --depth 1 https://github.com/Vincentwei1021/video-shotcraft.git "$SKILLS_DIR/video-shotcraft"
+    git clone --quiet --depth 1 https://github.com/Vincentwei1021/video-shotcraft.git "$SKILLS_DIR/video-shotcraft"
   fi
 
-  # 4. lemo-opuscar
+  # 8. lemo-opuscar (lemomo-ai/lemo-opuscar sparse library + Playwright/Python deps)
   mkdir -p "$SKILLS_DIR/lemo-opuscar/scripts"
   curl -fsSL https://raw.githubusercontent.com/lemomo-ai/lemo-opuscar/main/plugin/skills/lemo-opuscar/SKILL.md -o "$SKILLS_DIR/lemo-opuscar/SKILL.md"
   curl -fsSL https://raw.githubusercontent.com/lemomo-ai/lemo-opuscar/main/plugin/skills/lemo-opuscar/scripts/setup.sh -o "$SKILLS_DIR/lemo-opuscar/scripts/setup.sh"
@@ -72,4 +102,4 @@ if [ "$INSTALL_SKILLS" -eq 1 ]; then
   sh "$SKILLS_DIR/lemo-opuscar/scripts/setup.sh" deps
 fi
 
-echo "==> Setup complete!"
+echo "==> Setup complete (all 21 skills installed)!"

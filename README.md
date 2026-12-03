@@ -16,23 +16,33 @@ Style analyses & templates:
 - [ZACK_D_FILMS_STYLE_SPEC.md](ZACK_D_FILMS_STYLE_SPEC.md) · [ZACK_D_FILMS_REAS_TEMPLATE.md](ZACK_D_FILMS_REAS_TEMPLATE.md) · [REAS_PROMPT.md](REAS_PROMPT.md)
 - [RICKS_CLIPS_STYLE_SPEC.md](RICKS_CLIPS_STYLE_SPEC.md)
 
-Bundled Workspace Skill:
+Bundled Workspace Skills (auto-discovered in `.agents/skills/`):
 - [.agents/skills/librosa-beatsync/](.agents/skills/librosa-beatsync/SKILL.md) — Tempo, beat, onset, and 20 Hz RMS envelope extraction via `librosa`.
+- [.agents/skills/shot-director/](.agents/skills/shot-director/SKILL.md) — Camera moves, shot lists, and Nolan-style directing grammar (MIT).
+
+Full 21-Skill Stack Installed by `./setup.sh`:
+- `lemo-opuscar` (`lemomo-ai/lemo-opuscar`) — 99 film & typography styles in code + core render/mux toolchain
+- `pixelfx` (`patch-gg/pixelfx`) — 244 procedural pixel-art VFX
+- `video-shotcraft` (`Vincentwei1021/video-shotcraft`) — 124 Remotion product-promo shot cards
+- `threejs-*` (13 skills from `CloudAI-X/threejs-skills`)
+- `watch` (`bradautomates/claude-video`) & `rea-video` (`JuneYaooo/rea-video`) — reference video ingestion & breakdown
+- `webapp-testing` (`anthropics/skills`) — Playwright headless verification & server runner
+- `shot-director` & `librosa-beatsync`
 
 ---
 
 ## Quick Start
 
 ### Prerequisites
-- **Node.js 20+**
-- **ffmpeg 7+** (required for two-pass `-14 LUFS` `loudnorm`)
+- **Node.js 20+**, **git**, **ffmpeg 7+** (required for two-pass `-14 LUFS` `loudnorm`)
 - **Python 3.11+** or [`uv`](https://docs.astral.sh/uv/)
+- **yt-dlp** *(optional, only needed if downloading YouTube/IG URLs via `watch`)*
 - **Gemini API key** (free-tier works for `gemini-3.8-flash-lite-tts` single-shot TTS)
 
-### 1. Bootstrap Environment & Motion Stack
+### 1. Bootstrap Environment & All 21 Skills
 ```bash
 chmod +x setup.sh
-./setup.sh            # creates .venv, installs npm deps, & installs lemo-opuscar / pixelfx / video-shotcraft / librosa skills
+./setup.sh            # creates .venv, installs npm deps, & installs all 21 skills
 # Or skip installing external global agent skills:
 ./setup.sh --no-skills
 ```
