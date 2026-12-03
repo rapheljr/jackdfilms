@@ -17,17 +17,18 @@ Style analyses & templates:
 - [RICKS_CLIPS_STYLE_SPEC.md](RICKS_CLIPS_STYLE_SPEC.md)
 
 Bundled Workspace Skills (auto-discovered in `.agents/skills/`):
+- [.agents/skills/short-factory/](.agents/skills/short-factory/SKILL.md) — Complete 6-stage Idea/Reference → Final `9:16` MP4 production workflow ([WORKFLOW.md](WORKFLOW.md)).
 - [.agents/skills/librosa-beatsync/](.agents/skills/librosa-beatsync/SKILL.md) — Tempo, beat, onset, and 20 Hz RMS envelope extraction via `librosa`.
 - [.agents/skills/shot-director/](.agents/skills/shot-director/SKILL.md) — Camera moves, shot lists, and Nolan-style directing grammar (MIT).
 
-Full 21-Skill Stack Installed by `./setup.sh`:
+Full 22-Skill Stack Installed by `./setup.sh` (validated by [CI](.github/workflows/ci.yml)):
+- `short-factory`, `shot-director`, `librosa-beatsync` (workspace-bundled)
 - `lemo-opuscar` (`lemomo-ai/lemo-opuscar`) — 99 film & typography styles in code + core render/mux toolchain
 - `pixelfx` (`patch-gg/pixelfx`) — 244 procedural pixel-art VFX
 - `video-shotcraft` (`Vincentwei1021/video-shotcraft`) — 124 Remotion product-promo shot cards
 - `threejs-*` (13 skills from `CloudAI-X/threejs-skills`)
 - `watch` (`bradautomates/claude-video`) & `rea-video` (`JuneYaooo/rea-video`) — reference video ingestion & breakdown
 - `webapp-testing` (`anthropics/skills`) — Playwright headless verification & server runner
-- `shot-director` & `librosa-beatsync`
 
 ---
 
@@ -39,10 +40,10 @@ Full 21-Skill Stack Installed by `./setup.sh`:
 - **yt-dlp** *(optional, only needed if downloading YouTube/IG URLs via `watch`)*
 - **Gemini API key** (free-tier works for `gemini-3.8-flash-lite-tts` single-shot TTS)
 
-### 1. Bootstrap Environment & All 21 Skills
+### 1. Bootstrap Environment & All 22 Skills
 ```bash
 chmod +x setup.sh
-./setup.sh            # creates .venv, installs npm deps, & installs all 21 skills
+./setup.sh            # creates .venv, installs npm deps, & installs all 22 skills
 # Or skip installing external global agent skills:
 ./setup.sh --no-skills
 ```

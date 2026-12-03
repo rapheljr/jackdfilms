@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+
+      - name: Shell & setup prerequisite checks
+        run: |
+          bash -n setup.sh
+          sh -n swiss-24fps-demo/build.sh
+          ./setup.sh --check
+
+      - name: Python syntax compilation check
+        run: |
+          python3 -m py_compile \
+            .agents/skills/librosa-beatsync/scripts/analyze_beats.py \
+            sawstop-demo/scripts/generate_audio.py \
+            sawstop-demo/scripts/omni_photoreal.py \
+            sawstop-demo/scripts/post_overlay.py \
+            sawstop-demo/scripts/render_video.py \
+            sawstop-demo/scripts/verify_scene.py \
+            ricksclips-demo/scripts/generate_audio.py \
+            ricksclips-demo/scripts/render_video.py \
+            ricksclips-demo/scripts/verify_scene.py \
+            swiss-24fps-demo/scripts/build_audio.py
+
+      - name: Build sawstop-demo (Three.js + Vite)
+        working-directory: sawstop-demo
+        run: npm ci && npm run build
+
+      - name: Build ricksclips-demo (Three.js + Vite)
+        working-directory: ricksclips-demo
+        run: npm ci && npm run build
+
+      - name: Verify Swiss demo data contracts & repo cleanliness
+        run: |
+          python3 -c "import json; c = json.load(open('swiss-24fps-demo/src/cue_map.json')); assert len(c['beats']) > 0; s = json.load(open('swiss-24fps-demo/subtitles.json')); assert len(s) == 6"
+          ! git ls-files | grep -E '(^\.env$|/\.env$|^references/)'
+          ! git grep -nE '/Users/|AIza[0-9A-Za-z_-]{20,}' -- ':!.github/workflows/ci.yml'

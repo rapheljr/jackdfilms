@@ -44,13 +44,13 @@ if [ ! -f "$ROOT/.env" ]; then
 fi
 
 if [ "$INSTALL_SKILLS" -eq 1 ]; then
-  echo "==> Installing full 21-skill video/motion stack into $SKILLS_DIR"
+  echo "==> Installing full 22-skill video/motion stack into $SKILLS_DIR"
   mkdir -p "$SKILLS_DIR"
   TMP_SKILLS="$(mktemp -d)"
   trap 'rm -rf "$TMP_SKILLS"' EXIT
 
-  # 1. Workspace-bundled skills (librosa-beatsync, shot-director)
-  for local_skill in librosa-beatsync shot-director; do
+  # 1. Workspace-bundled skills (librosa-beatsync, shot-director, short-factory)
+  for local_skill in librosa-beatsync shot-director short-factory; do
     rm -rf "$SKILLS_DIR/$local_skill"
     cp -R "$ROOT/.agents/skills/$local_skill" "$SKILLS_DIR/$local_skill"
   done
@@ -102,4 +102,4 @@ if [ "$INSTALL_SKILLS" -eq 1 ]; then
   sh "$SKILLS_DIR/lemo-opuscar/scripts/setup.sh" deps
 fi
 
-echo "==> Setup complete (all 21 skills installed)!"
+echo "==> Setup complete (all 22 skills installed)!"
