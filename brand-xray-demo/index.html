@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>Acrylic X-Ray Machine — How an ATM Spots Fake Cash</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #080a0f;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans Malayalam", Roboto, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #stage-wrap {
+      position: relative;
+      width: min(100vw, calc(100vh * 9 / 16));
+      height: min(100vh, calc(100vw * 16 / 9));
+      background: #080a0f;
+      overflow: hidden;
+    }
+    body.capture-mode #stage-wrap {
+      width: 100vw;
+      height: 100vh;
+    }
+    canvas#webgl {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    #subtitle-bar {
+      position: absolute;
+      left: 5%;
+      right: 5%;
+      bottom: 13.5%;
+      text-align: center;
+      pointer-events: none;
+      z-index: 10;
+      display: flex;
+      justify-content: center;
+    }
+    #subtitle-pill {
+      display: inline-block;
+      padding: 10px 18px;
+      border-radius: 6px;
+      background: rgba(8, 10, 15, 0.78);
+      border: 1px solid rgba(0, 229, 255, 0.35);
+      color: #f4f7fb;
+      font-weight: 800;
+      font-size: clamp(16px, 2.3vw, 24px);
+      line-height: 1.32;
+      letter-spacing: 0.01em;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+      max-width: 94%;
+    }
+    body.capture-mode #subtitle-pill {
+      padding: 16px 26px;
+      font-size: 38px;
+      line-height: 1.35;
+      border-width: 2px;
+      border-radius: 10px;
+    }
+    body.nosubs #subtitle-bar { display: none; }
+    #hud-top {
+      position: absolute;
+      top: 68px;
+      left: 56px;
+      right: 56px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      color: #9aa4b2;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      z-index: 8;
+    }
+    .hud-pill {
+      padding: 8px 14px;
+      background: rgba(14, 18, 28, 0.78);
+      border: 1px solid rgba(154, 164, 178, 0.25);
+      border-radius: 5px;
+    }
+    .hud-pill.alert { color: #ff2a3c; border-color: rgba(255, 42, 60, 0.6); }
+    .hud-pill.ok { color: #00e5ff; border-color: rgba(0, 229, 255, 0.5); }
+    #controls {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(12, 16, 24, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 8px;
+      padding: 7px 11px;
+      z-index: 20;
+      color: #dbe4f0;
+      font-size: 12px;
+    }
+    body.capture-mode #controls { display: none; }
+    #controls button {
+      background: #00e5ff;
+      color: #080a0f;
+      border: 0;
+      border-radius: 5px;
+      padding: 5px 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    #controls button.secondary {
+      background: #222733;
+      color: #e2e8f0;
+    }
+    #controls input[type="range"] { flex: 1; accent-color: #00e5ff; }
+  </style>
+</head>
+<body>
+  <div id="stage-wrap">
+    <canvas id="webgl"></canvas>
+    <div id="hud-top">
+      <div class="hud-pill" id="hud-stage">01 // NOTE INGESTION</div>
+      <div class="hud-pill ok" id="hud-status">FEEDING</div>
+    </div>
+    <div id="subtitle-bar"><div id="subtitle-pill"></div></div>
+    <div id="controls">
+      <button id="btn-play">Play</button>
+      <button id="btn-lang" class="secondary">Lang: EN</button>
+      <input id="scrubber" type="range" min="0" max="28" step="0.01" value="0" />
+      <span id="time-readout">0.00s / 28.0s</span>
+    </div>
+  </div>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

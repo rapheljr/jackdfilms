@@ -37,6 +37,7 @@ fi
 echo "==> Installing JS dependencies for Three.js demos"
 (cd "$ROOT/sawstop-demo" && npm install)
 (cd "$ROOT/ricksclips-demo" && npm install)
+(cd "$ROOT/brand-xray-demo" && npm install)
 
 if [ ! -f "$ROOT/.env" ]; then
   cp "$ROOT/.env.example" "$ROOT/.env"
@@ -49,8 +50,8 @@ if [ "$INSTALL_SKILLS" -eq 1 ]; then
   TMP_SKILLS="$(mktemp -d)"
   trap 'rm -rf "$TMP_SKILLS"' EXIT
 
-  # 1. Workspace-bundled skills (librosa-beatsync, shot-director, short-factory)
-  for local_skill in librosa-beatsync shot-director short-factory; do
+  # 1. Workspace-bundled skills (librosa-beatsync, shot-director, short-factory, brand-xray-style)
+  for local_skill in librosa-beatsync shot-director short-factory brand-xray-style; do
     rm -rf "$SKILLS_DIR/$local_skill"
     cp -R "$ROOT/.agents/skills/$local_skill" "$SKILLS_DIR/$local_skill"
   done

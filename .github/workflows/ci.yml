@@ -44,7 +44,10 @@ jobs:
             ricksclips-demo/scripts/generate_audio.py \
             ricksclips-demo/scripts/render_video.py \
             ricksclips-demo/scripts/verify_scene.py \
-            swiss-24fps-demo/scripts/build_audio.py
+            swiss-24fps-demo/scripts/build_audio.py \
+            brand-xray-demo/scripts/build_audio.py \
+            brand-xray-demo/scripts/verify_scene.py \
+            brand-xray-demo/scripts/render_dual.py
 
       - name: Build sawstop-demo (Three.js + Vite)
         working-directory: sawstop-demo
@@ -52,6 +55,10 @@ jobs:
 
       - name: Build ricksclips-demo (Three.js + Vite)
         working-directory: ricksclips-demo
+        run: npm ci && npm run build
+
+      - name: Build brand-xray-demo (Three.js + Vite)
+        working-directory: brand-xray-demo
         run: npm ci && npm run build
 
       - name: Verify Swiss demo data contracts & repo cleanliness
