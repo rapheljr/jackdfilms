@@ -1,0 +1,24 @@
+# Secrets & environment
+.env
+*.env
+!.env.example
+
+# Python & Node build artifacts
+.venv/
+__pycache__/
+*.py[cod]
+node_modules/
+dist/
+
+# Downloaded third-party reference footage & generated heavy renders
+references/
+**/output/
+**/out/
+**/stills/
+**/poster.jpg
+*.mp4
+*.wav
+*.aiff
+
+# OS clutter
+.DS_Store

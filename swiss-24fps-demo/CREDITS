@@ -1,0 +1,7 @@
+Credits & Licences — Why 24? (Swiss Motion × Librosa Demo)
+
+- Typeface: Archivo (Omnibus-Type), SIL Open Font License 1.1 (OFL), bundled in fonts/Archivo.ttf
+- Beat & Onset Analysis: librosa (McFee et al.), ISC License
+- Voiceover Synthesis: Google Gemini 3.8 Flash-Lite TTS (voice: Kore) via official google-genai SDK
+- Score & Print-Shop Foley: Procedural synthesis (NumPy / SciPy)
+- Production & Render Pipeline: Lemo-Opuscar core/ tools (MIT / CC0 / OFL)

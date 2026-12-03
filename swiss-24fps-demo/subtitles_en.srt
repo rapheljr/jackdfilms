@@ -1,0 +1,23 @@
+1
+00:00:00,120 --> 00:00:02,350
+Sixteen frames a second.
+
+2
+00:00:02,550 --> 00:00:06,233
+Silent film survived. Sound broke it.
+
+3
+00:00:06,550 --> 00:00:10,650
+Optical audio smeared below eighteen inches a second.
+
+4
+00:00:11,000 --> 00:00:14,800
+Rotating to twenty-four frames solved the physics.
+
+5
+00:00:15,100 --> 00:00:20,180
+Sixty frames glides smoothly. One knife cut restores rhythm.
+
+6
+00:00:20,200 --> 00:00:23,750
+Twenty-four still holds the grid.
