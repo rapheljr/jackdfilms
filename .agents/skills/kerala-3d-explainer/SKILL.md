@@ -31,9 +31,18 @@ Read both supporting guides alongside this workflow:
 2. **Cultural Prop Audit (Zero Western Holdovers):** Preserve each prop's **functional role** in the shot, while replacing non-Kerala suburban/interior items cleanly — e.g., swap wood picket fences for **laterite/plastered compound walls (`മതിൽ`)**, swap BBQ kettle grills for a **stepped Tulasi Thara (`തുളസിത്തറ`) or brass *uruli* (`ഉരുളി`)**, swap US Adirondack lawn chairs for **Nilambur teak & woven cane veranda chairs (`ചാരുക്കസേര`)**, swap retro Western rugs for **Athangudi mandala floor tiles / cotton *dhurries* (`ജമുക്കാളം`)**, and dress indoor walls with **framed Kathakali art**. See [malayalam-localization.md](./references/malayalam-localization.md).
 3. **Write Conversational Kerala Malayalam (`BEATS`):** Adapt meaning phrase-for-phrase in natural spoken Kerala Malayalam, keeping widely used English/Malayalam everyday loanwords (`സ്റ്റെപ്പ്-അപ്പ് ട്രാൻസ്‌ഫോർമർ`, `എം.സി.ബി`, `ഡാം ഷട്ടർ`, `സെൻസർ`, `ജി.പി.എസ്`, `ഇമ്മ്യൂൺ സെൽ`, `സർവർ`) over awkward literal translations.
 
+## Shared Monorepo Layout (No Boilerplate Duplication)
+
+Create every new episode inside **`episodes/<slug>/`** containing ONLY the episode's unique files (`audio.py`, `src/world.js`, `src/timeline.js`, plus optional episode shaders/textures). **Never copy `package.json`, `node_modules`, fonts, `index.html`, `render_video.mjs`, or `verify_scene.mjs` per episode** — reuse the cross-platform root toolkit:
+- `shared/tts.py` & `shared/audio_mix.py` — Gemini 3.8 TTS (`channel_voice.json`, Windows/Mac safe, zero `SIGALRM`) + 48 kHz ducked/loudnorm audio mixer
+- `shared/engine.js` & `shared/lookdev.js` — `RoomEnvironment`, MSAA Bloom, HUD bindings, `makeBoldExtrude`, `makeDualBubbleInstanced`
+- `shared/verify_scene.mjs` & `shared/render_video.mjs` — parameterized (`EPISODE=<slug>` / `--episode=<slug>`), auto-selecting `metal` (Mac) or `d3d11` (Windows) ANGLE WebGL
+
+---
+
 ## Stage 2 — Audio-First Pipeline (`gemini-3.8-flash-tts` + `cue_map.json`)
 
-1. **Content-Matched Voice Synthesis:** Tailor `speech_metadata.style` (and multi-turn `style` / `speaker` assignments when the story has distinct emotional shifts or dialogue quotes) directly to the topic and beat tone rather than reusing one generic prompt; join matching beats with `" ... ... "` and synthesize via `gemini-3.8-flash-tts` (`v1beta`, `timeout=90_000` ms) in 1–2 API calls.
+1. **Content-Matched Voice Synthesis:** Tailor `speech_metadata.style` (and multi-turn `style` / `speaker` assignments when the story has distinct emotional shifts or dialogue quotes) directly to the topic and beat tone rather than reusing one generic prompt; join matching beats with `" ... ... "` and synthesize via `shared/tts.py` (`gemini-3.8-flash-tts`, `v1beta`, `timeout=90_000` ms) in 1–2 API calls.
 2. **Inspect Exact Phrase Bounds:** Run [detect_vo_bounds.py](./scripts/detect_vo_bounds.py) (`top_db=28..30`) to obtain exact `[start, end]` slice points for every beat.
 3. **Mix, Match Original Beats & Export `src/cue_map.json`:**
    - Reuse **`~/lemo-opuscar/core/audio/sfx.py`** (`LEMO_OPUSCAR_HOME`) for 48 kHz SFX synthesis, ducking, and stem normalization, and match the original tempo (`librosa-beatsync`) and duration (`ffmpeg atempo` ~`1.08–1.18`).
@@ -57,8 +66,7 @@ Implement `src/` to match the exact visual craft observed in `scratch/ref_sheet.
 ## Stage 4 — Mandatory Side-by-Side Reference Parity QA (`verify_scene.mjs`)
 
 **Never launch a full render without inspecting `scratch/ref_sheet.jpg` AND `out/verify_sheet.jpg` side-by-side in the same audit step.**
-1. Run `npm run build`, serve `dist/` cleanly, and capture ~`30` matching beat frames (`1080×1920`, quoting `"http://localhost:<port>/?capture=1"` in `zsh` and asserting `0` console/page/request errors).
-2. Tile into `out/verify_sheet.jpg` (`ffmpeg -y -pattern_type glob -i "out/verify_frames/kf_*.png" -vf "scale=360:640,tile=6x5" -frames:v 1 -q:v 3 -update 1 out/verify_sheet.jpg`).
+1. Run `EPISODE=<slug> npm run build`, serve `dist/` (`npm run preview`), and run `node shared/verify_scene.mjs --episode=<slug>` (`1080×1920`, asserting `0` console/page/request errors and generating `episodes/<slug>/out/verify_sheet.jpg`).
 3. Inspect `scratch/ref_sheet.jpg` + `out/verify_sheet.jpg` together via `read_file` and verify **both technical correctness AND visual detail parity**:
    - **Technical checks:** `kf_00` vs loop end parity (for loop clips), zero cropped edges, zero z-fighting/buried props, legible stamps & subtitles, bright clean character faces.
    - **Hard Reference-Parity Reject Rule (Must Pass Before `render_video.mjs`):** **Do NOT start full MP4 rendering until `out/verify_sheet.jpg` matches `scratch/ref_sheet.jpg` across all three parity axes:**
@@ -67,8 +75,8 @@ Implement `src/` to match the exact visual craft observed in `scratch/ref_sheet.
      3. *Stroke Boldness & Readability:* Uniform `3–4px` bold comic outlines cleanly wrap extruded parts, props, and stamps (no weak `1px` hairlines or blown-out bloom washing out contrast). Reject any shortfall, patch `src/`, rebuild, and re-verify before launching `render_video.mjs`.
    - When iterating visually (`v1` → `v2` → `v3`), preserve earlier rendered MP4s and audit sheets with `_v1`/`_v2` suffixes when the user asks to compare versions.
 
-## Stage 5 — Multi-Worker Metal Render & Final MP4 Audit
+## Stage 5 — Multi-Worker Metal/D3D11 Render & Final MP4 Audit
 
-1. Read `dur` and `fps` dynamically from `src/cue_map.json` in `render_video.mjs` and capture all frames across `--workers=4` headless Chrome instances (`--use-gl=angle --use-angle=metal`).
+1. Read `dur` and `fps` dynamically from `src/cue_map.json` in `shared/render_video.mjs` (`node shared/render_video.mjs --episode=<slug> --workers=4`) across `metal` (macOS) or `d3d11` (Windows).
 2. Mux with `libx264 -crf 17 -pix_fmt yuv420p`, `aac -b:a 192k -ar 48000 -shortest -movflags +faststart`.
 3. Run [audit_mp4.sh](./scripts/audit_mp4.sh) (`./scripts/audit_mp4.sh output/<slug>.mp4 out/final_audit_sheet.jpg`) **and** [check_parity.py](./scripts/check_parity.py) (`python ./scripts/check_parity.py output/<slug>.mp4 --ref scratch/<ref.mp4>`) on the finished MP4: confirm `0` `black_start` hits, integrated loudness around `-14` to `-17 LUFS` (`<= -0.5 dBFS` peak), `max_static_hold_s <= 2.5`, `blown_white_pct <= 8%`, inspect frame `0000` vs final frame for loop parity, and inspect `out/final_audit_sheet.jpg` side-by-side with `scratch/ref_sheet.jpg`. *(If preparing the post for Instagram, follow up with **`ig-caption`** + **`ig-human`** for the caption/hashtags.)*
