@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ml">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="data:," />
+    <title>Kerala Railway Explainer — Why Rails Need Gaps</title>
+    <style>
+      @font-face {
+        font-family: "Fredoka";
+        src: url("/fonts/Fredoka.ttf") format("truetype");
+        font-weight: 400 700;
+        font-display: block;
+      }
+
+      @font-face {
+        font-family: "AnekMalayalam";
+        src: url("/fonts/AnekMalayalam.ttf") format("truetype");
+        font-weight: 400 800;
+        font-display: block;
+      }
+
+      @font-face {
+        font-family: "NotoSansMalayalam";
+        src: url("/fonts/NotoSansMalayalam.ttf") format("truetype");
+        font-weight: 400 800;
+        font-display: block;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        background: #070a10;
+        overflow: hidden;
+        font-family: "AnekMalayalam", "NotoSansMalayalam", sans-serif;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      #stage {
+        position: relative;
+        width: min(100vw, calc(100vh * 9 / 16));
+        height: min(100vh, calc(100vw * 16 / 9));
+        aspect-ratio: 9 / 16;
+        overflow: hidden;
+        background: #87c9f5;
+        box-shadow: 0 24px 80px rgba(0, 0, 0, 0.72);
+      }
+
+      body.capture-mode #stage {
+        width: 1080px;
+        height: 1920px;
+        box-shadow: none;
+      }
+
+      #stage canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+
+      /* Top context badge (season / temperature / event) */
+      #badge-top {
+        position: absolute;
+        left: 50%;
+        top: 3.8%;
+        transform: translateX(-50%);
+        display: none;
+        align-items: center;
+        gap: 14px;
+        padding: 10px 28px;
+        border-radius: 999px;
+        background: rgba(18, 22, 34, 0.88);
+        border: 3px solid rgba(255, 255, 255, 0.28);
+        color: #ffffff;
+        font-family: "Fredoka", "AnekMalayalam", sans-serif;
+        font-weight: 700;
+        font-size: 34px;
+        letter-spacing: 0.03em;
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.44);
+        pointer-events: none;
+        z-index: 15;
+        white-space: nowrap;
+      }
+
+      /* Stacked chunky title stamps matching reference cadence */
+      #stamp-wrap {
+        position: absolute;
+        left: 5%;
+        right: 5%;
+        top: 10.2%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        pointer-events: none;
+        z-index: 14;
+        opacity: 0;
+        transform: scale(0.72);
+        transform-origin: center center;
+      }
+
+      .stamp-kicker {
+        font-family: "Fredoka", sans-serif;
+        font-weight: 700;
+        font-size: 54px;
+        line-height: 0.92;
+        color: #fffdf4;
+        letter-spacing: -0.01em;
+        -webkit-text-stroke: 11px #141824;
+        paint-order: stroke fill;
+        text-shadow: 0 7px 0 #141824;
+        transform: rotate(-3deg) translateY(6px);
+      }
+
+      .stamp-main {
+        font-family: "Fredoka", sans-serif;
+        font-weight: 700;
+        font-size: 118px;
+        line-height: 0.95;
+        color: #ffb830;
+        letter-spacing: -0.02em;
+        text-align: center;
+        white-space: pre-line;
+        -webkit-text-stroke: 17px #141824;
+        paint-order: stroke fill;
+        text-shadow: 0 11px 0 #141824, 0 18px 34px rgba(0, 0, 0, 0.55);
+        transform: rotate(1.5deg);
+      }
+
+      .stamp-main.danger {
+        color: #ff4f4f;
+      }
+
+      .stamp-ml {
+        margin-top: 14px;
+        padding: 8px 26px;
+        border-radius: 999px;
+        background: rgba(20, 24, 36, 0.9);
+        border: 3px solid #ffd166;
+        color: #ffffff;
+        font-family: "AnekMalayalam", "NotoSansMalayalam", sans-serif;
+        font-weight: 700;
+        font-size: 36px;
+        line-height: 1.2;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+      }
+
+      /* Malayalam punchy lower-third pop subtitles */
+      #subtitle-wrap {
+        position: absolute;
+        left: 6%;
+        right: 6%;
+        bottom: 16.5%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        pointer-events: none;
+        z-index: 16;
+      }
+
+      #subtitle {
+        color: #fffef8;
+        font-family: "AnekMalayalam", "NotoSansMalayalam", sans-serif;
+        font-weight: 800;
+        font-size: 58px;
+        line-height: 1.22;
+        text-align: center;
+        -webkit-text-stroke: 12px #111420;
+        paint-order: stroke fill;
+        text-shadow:
+          0 5px 0 #111420,
+          0 10px 22px rgba(0, 0, 0, 0.78);
+        user-select: none;
+      }
+
+      body.no-subs #subtitle-wrap {
+        display: none;
+      }
+
+      #controls {
+        position: absolute;
+        left: 16px;
+        right: 16px;
+        bottom: 16px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 14px;
+        border-radius: 12px;
+        background: rgba(12, 18, 28, 0.82);
+        backdrop-filter: blur(8px);
+        color: #e8eef5;
+        font-size: 13px;
+        z-index: 20;
+      }
+
+      body.capture-mode #controls {
+        display: none;
+      }
+
+      #controls button {
+        background: #233044;
+        color: #fff;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        border-radius: 8px;
+        padding: 6px 12px;
+        cursor: pointer;
+        font-weight: 600;
+      }
+
+      #scrubber {
+        flex: 1;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="stage">
+      <div id="badge-top"></div>
+
+      <div id="stamp-wrap">
+        <div class="stamp-kicker" id="stamp-kicker"></div>
+        <div class="stamp-main" id="stamp-word"></div>
+        <div class="stamp-ml" id="stamp-ml"></div>
+      </div>
+
+      <div id="subtitle-wrap">
+        <div id="subtitle"></div>
+      </div>
+
+      <div id="controls">
+        <button id="play-btn">Play</button>
+        <input id="scrubber" type="range" min="0" max="80" step="0.04" value="0" />
+        <span id="timecode">00.00s</span>
+      </div>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
