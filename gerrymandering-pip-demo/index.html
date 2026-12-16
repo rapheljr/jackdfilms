@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Gerrymandering · Pip Simulation</title>
+<style>
+  @font-face { font-family: 'Fredoka'; src: url('./fonts/Fredoka.ttf') format('truetype'); font-weight: 100 700; font-display: block; }
+  @font-face { font-family: 'Inter'; src: url('./fonts/Inter.ttf') format('truetype'); font-weight: 100 900; font-display: block; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; background: #E2D9C9; overflow: hidden; }
+  #stage { position: relative; width: 1080px; height: 1920px; transform-origin: 0 0; }
+  canvas { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; display: block; }
+  #hud { pointer-events: none; }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "/node_modules/three/build/three.module.js",
+    "three/addons/": "/node_modules/three/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="stage">
+  <canvas id="gl"></canvas>
+  <canvas id="hud" width="1080" height="1920"></canvas>
+</div>
+<script>
+  const fit = () => {
+    const s = Math.min(innerWidth / 1080, innerHeight / 1920);
+    document.getElementById('stage').style.transform = `scale(${s})`;
+  };
+  fit();
+  addEventListener('resize', fit);
+</script>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

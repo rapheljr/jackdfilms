@@ -1,0 +1,95 @@
+{
+  "dur": 28.0,
+  "fps": 24,
+  "tempo_bpm": 119.68,
+  "beats": [
+    1.28,
+    1.7813,
+    2.2613,
+    2.7627,
+    3.264,
+    3.7653,
+    4.2667,
+    4.768,
+    5.2693,
+    5.76,
+    6.2613,
+    6.7627,
+    7.264,
+    7.7653,
+    8.2667,
+    8.768,
+    9.2693,
+    9.76,
+    10.2613,
+    10.7627,
+    11.264,
+    11.7653,
+    12.2667,
+    12.768,
+    13.2587,
+    13.76,
+    14.2613,
+    14.7627,
+    15.264,
+    15.7653,
+    16.2667,
+    16.768,
+    17.2693,
+    17.76,
+    18.2613,
+    18.7627,
+    19.264,
+    19.7653,
+    20.2667,
+    20.768,
+    21.2587,
+    21.76,
+    22.2613,
+    22.7627,
+    23.264,
+    23.7653,
+    24.2667,
+    24.768
+  ],
+  "shots": {
+    "hook": 0.0,
+    "fair": 3.264,
+    "crack": 9.76,
+    "pack_crack": 15.264,
+    "chart": 22.7627,
+    "hold": 25.45
+  },
+  "subtitles": [
+    {
+      "id": "G1",
+      "t0": 0.1,
+      "t1": 3.27,
+      "text": "Fifty voters sit on one board. Thirty Cobalt. Twenty Tomato."
+    },
+    {
+      "id": "G2",
+      "t0": 3.45,
+      "t1": 9.62,
+      "text": "With fair lines, Cobalt wins three to two. In eighteen twelve, a twisted Massachusetts map inspired the name gerrymandering."
+    },
+    {
+      "id": "G3",
+      "t0": 9.8,
+      "t1": 15.47,
+      "text": "Slice straight horizontal stripes, and Tomato voters get cracked thinly, handing Cobalt a five-to-zero sweep."
+    },
+    {
+      "id": "G4",
+      "t0": 15.65,
+      "t1": 22.77,
+      "text": "Now pack twenty Cobalt voters into two packed blocks, crack the rest, and the forty-percent minority wins three to two."
+    },
+    {
+      "id": "G5",
+      "t0": 22.95,
+      "t1": 25.1,
+      "text": "Same voters. Opposite winner."
+    }
+  ]
+}

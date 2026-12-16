@@ -1,0 +1,9 @@
+out/
+output/
+stills/
+poster.jpg
+*.mp4
+*.wav
+*.env
+.env
+node_modules/

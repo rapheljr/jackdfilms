@@ -1,0 +1,8 @@
+Credits & Licences — Same Voters, Opposite Winners (Gerrymandering · Blob Simulation)
+
+- Factual Source: Wikipedia — "Gerrymandering" (https://en.wikipedia.org/wiki/Gerrymandering), CC BY-SA 4.0
+- Typefaces: Fredoka (Milena Brandao / Hafontia) & Inter (Rasmus Andersson), SIL Open Font License 1.1 (OFL), bundled in fonts/
+- Beat Analysis: librosa (McFee et al.), ISC License
+- Voiceover: Google Gemini 3.8 Flash-Lite TTS (voice: Charon) via official google-genai SDK
+- Score & Tabletop Foley: Procedural mallet, pizzicato, woodblock & felt synthesis (NumPy / SciPy)
+- Style Engine & Render Pipeline: Lemo-Opuscar pip-simulation invariants & core/ tools
