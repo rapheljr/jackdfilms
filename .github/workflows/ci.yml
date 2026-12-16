@@ -29,13 +29,16 @@ jobs:
       - name: Shell & setup prerequisite checks
         run: |
           bash -n setup.sh
+          bash -n .agents/skills/kerala-3d-explainer/scripts/audit_mp4.sh
           sh -n swiss-24fps-demo/build.sh
+          sh -n gerrymandering-pip-demo/build.sh
           ./setup.sh --check
 
       - name: Python syntax compilation check
         run: |
           python3 -m py_compile \
             .agents/skills/librosa-beatsync/scripts/analyze_beats.py \
+            .agents/skills/kerala-3d-explainer/scripts/detect_vo_bounds.py \
             sawstop-demo/scripts/generate_audio.py \
             sawstop-demo/scripts/omni_photoreal.py \
             sawstop-demo/scripts/post_overlay.py \
@@ -47,7 +50,12 @@ jobs:
             swiss-24fps-demo/scripts/build_audio.py \
             brand-xray-demo/scripts/build_audio.py \
             brand-xray-demo/scripts/verify_scene.py \
-            brand-xray-demo/scripts/render_dual.py
+            brand-xray-demo/scripts/render_dual.py \
+            gerrymandering-pip-demo/scripts/build_audio.py \
+            kerala-grid-reel/scripts/gen_tts_ml.py \
+            kerala-grid-reel/scripts/build_audio.py \
+            kerala-drone-reel/scripts/gen_tts_ml.py \
+            kerala-drone-reel/scripts/build_audio.py
 
       - name: Build sawstop-demo (Three.js + Vite)
         working-directory: sawstop-demo
@@ -61,8 +69,19 @@ jobs:
         working-directory: brand-xray-demo
         run: npm ci && npm run build
 
-      - name: Verify Swiss demo data contracts & repo cleanliness
+      - name: Build kerala-grid-reel (Three.js + Vite)
+        working-directory: kerala-grid-reel
+        run: npm ci && npm run build
+
+      - name: Build kerala-drone-reel (Three.js + Vite)
+        working-directory: kerala-drone-reel
+        run: npm ci && npm run build
+
+      - name: Verify data contracts & repo cleanliness
         run: |
           python3 -c "import json; c = json.load(open('swiss-24fps-demo/src/cue_map.json')); assert len(c['beats']) > 0; s = json.load(open('swiss-24fps-demo/subtitles.json')); assert len(s) == 6"
+          python3 -c "import json; c = json.load(open('gerrymandering-pip-demo/src/cue_map.json')); assert len(c['beats']) > 0; s = json.load(open('gerrymandering-pip-demo/subtitles.json')); assert len(s) == 5"
+          python3 -c "import json; c = json.load(open('kerala-grid-reel/src/cue_map.json')); assert len(c['beats']) > 0; assert c['dur'] == 104.0"
+          python3 -c "import json; c = json.load(open('kerala-drone-reel/src/cue_map.json')); assert len(c['beats']) > 0; assert c['dur'] == 104.0"
           ! git ls-files | grep -E '(^\.env$|/\.env$|^references/)'
           ! git grep -nE '/Users/|AIza[0-9A-Za-z_-]{20,}' -- ':!.github/workflows/ci.yml'

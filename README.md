@@ -12,6 +12,9 @@ Code-first `9:16` (`1080×1920`) vertical video & explainer prototypes combining
 | [ricksclips-demo/](ricksclips-demo/README.md) | Comic Stickman × 3D Stage (`Rick's Clips` grammar) | Three.js 3D Galley + Canvas Stickman Expressions + Gemini `Puck` TTS + Playwright | `15.00s` (`1080×1920 @ 30fps`) |
 | [swiss-24fps-demo/](swiss-24fps-demo/TREATMENT.md) | Swiss Motion Graphics (`Lemo-Opuscar` + Beat-Sync) | HTML5 Canvas + `librosa` beat extraction + Gemini `Kore` TTS + Lemo `mux.sh` | `24.00s` (`1080×1920 @ 30fps`) |
 | [brand-xray-demo/](brand-xray-demo/README.md) | **Acrylic X-Ray Machine** (Signature Brand Style) | Three.js `MeshPhysicalMaterial` + Exploded Cutaway + `librosa` + Dual EN/ML TTS | `28.00s` (`1080×1920 @ 30fps`) |
+| [gerrymandering-pip-demo/](gerrymandering-pip-demo/TREATMENT.md) | **Blob Simulation (`pip-simulation`)** | Three.js `MeshPhysicalMaterial` flocked Pips + printed board decals + `librosa` + `Charon` TTS | `28.00s` (`1080×1920 @ 24fps`) |
+| `kerala-grid-reel/` | **Kerala 3D Explainer** (`DgsT7D6AD7t` remake) | Three.js NPR + `RoomEnvironment` IBL + `gemini-3.8-flash-tts` + `librosa` + Metal Playwright | `104.00s` (`1080×1920 @ 24fps`) |
+| `kerala-drone-reel/` | **Kerala 3D Explainer** (`Dg5AtVxAak9` remake) | Three.js NPR + `RoomEnvironment` IBL + `gemini-3.8-flash-tts` + `librosa` + Metal Playwright | `104.00s` (`1080×1920 @ 24fps`) |
 
 Style analyses & templates:
 - [BRAND_XRAY_STYLE_SPEC.md](BRAND_XRAY_STYLE_SPEC.md) *(Signature Brand Bible)*
@@ -19,6 +22,7 @@ Style analyses & templates:
 - [RICKS_CLIPS_STYLE_SPEC.md](RICKS_CLIPS_STYLE_SPEC.md)
 
 Bundled Workspace Skills (auto-discovered in `.agents/skills/`):
+- [.agents/skills/kerala-3d-explainer/](.agents/skills/kerala-3d-explainer/SKILL.md) — Shot-for-shot Kerala 3D NPR Three.js Reel remake pipeline (`gemini-3.8-flash-tts` + `RoomEnvironment` lookdev + parity QA).
 - [.agents/skills/brand-xray-style/](.agents/skills/brand-xray-style/SKILL.md) — Signature **Acrylic X-Ray Machine** hardware-diorama brand template.
 - [.agents/skills/short-factory/](.agents/skills/short-factory/SKILL.md) — Complete 6-stage Idea/Reference → Final `9:16` MP4 production workflow ([WORKFLOW.md](WORKFLOW.md)).
 - [.agents/skills/librosa-beatsync/](.agents/skills/librosa-beatsync/SKILL.md) — Tempo, beat, onset, and 20 Hz RMS envelope extraction via `librosa`.
