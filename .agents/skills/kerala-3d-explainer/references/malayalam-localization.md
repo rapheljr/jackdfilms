@@ -29,13 +29,16 @@ Always verify every background prop and surface in `verify_sheet.jpg` against a 
 
 ---
 
-## 3. Voice Synthesis (`gemini-3.8-flash-tts`)
+## 3. Content-Driven Voice Synthesis (`gemini-3.8-flash-tts`)
 
-- **Model:** Always default to **`gemini-3.8-flash-tts`** for Malayalam explainers; it handles both Malayalam cadence and embedded English technical terms far more naturally than lite variants.
-- **API Settings:** `http_options=types.HttpOptions(api_version="v1beta", timeout=90_000)` with a `signal.alarm(95)` safety timeout; voice `"Puck"` works cleanly for lively male storytelling narration.
-- **Batching:** Group beats into 1–2 API calls joined by `" ... ... "` with speech metadata:
-  `"brisk, clear, energetic Malayalam explainer YouTube Shorts narrator, friendly storytelling pace, distinct short pause at each ellipses separator"`.
-- **Speed Adjustment:** Keep `VO_TEMPO` gentle (`1.08–1.18` via `ffmpeg atempo`) so clarity never degrades while fitting tight reel pacing.
+- **Model:** Always default to **`gemini-3.8-flash-tts`** for Malayalam explainers; it handles both Malayalam cadence and embedded English technical terms cleanly.
+- **API Settings:** `http_options=types.HttpOptions(api_version="v1beta", timeout=90_000)` with a `signal.alarm(95)` safety timeout; pass tone and delivery direction in `annotations` (`{"type": "speech_metadata", "style": ...}`), keeping `text` strictly as the verbatim transcript.
+- **Tailor Style Prompt to Topic & Beat (Never Copy One Fixed String):** Choose the narrative voice and per-turn `style` prompt from the content's genre and emotional arc:
+  - *Hardware / How-It-Works:* `"crisp, curious, upbeat Malayalam tech explainer, clear articulation of English loanwords"`
+  - *Narrative / Moral Skit:* Multi-turn `content` items in `input` pairing distinct `style` annotations across beats (e.g., `suspenseful hook` → `furious boss voice acting` → `calm satisfying reveal` → `dramatic climax`) and, when characters converse, distinct `speaker` voices defined in `generation_config.speech_config`.
+  - *History / Mystery / Law:* `"cinematic, intriguing Malayalam storyteller, measured tension on the setup, emphatic clarity on the punchline"`
+- **Inline Vocal Tags & Custom Voices:** Use `<short pause>`, `<laugh>`, `<sigh>`, or `<breath>` sparingly in `text` for point-in-time expression (never sound-effect tags), and prefer Voice Design (`client.voices.create()`) over multi-paragraph prose briefs for recurring channel personas.
+- **Batching, Music (`lyria-4` / `sfx.py`) & Speed:** Group matching-tone beats joined by `" ... ... "` with `"distinct short pause at each ellipses separator"` in `style` (1–2 API calls total), and keep `VO_TEMPO` gentle (`1.08–1.18` via `ffmpeg atempo`) so diction stays crisp. Mix narration with `~/lemo-opuscar/core/audio/sfx.py` (`48000` Hz ducking/SFX) and generate bespoke instrumental beds with **`lyria-4` / `lyria-3.5`** (`v1beta`, matched to BPM/mood) rather than hand-coding bare synth beeps when studio music fits the reference.
 
 ---
 

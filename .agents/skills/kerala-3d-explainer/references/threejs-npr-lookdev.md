@@ -40,7 +40,7 @@ Apply these techniques to match bright, sculpted, Blender-grade stylized 3D refe
 - **Continuous Flow & Motion Vectors (`CatmullRomCurve3` + `TubeGeometry`):**
   - Build curved clockwise/counter-clockwise orbital arrows (`cyan` vs `orange`), reaction/torque rings (`red`), straight thrust/pressure/supply arrows, glowing traveling pulse spheres along vessels/pipes/wires/routes (`curve.getPointAt(u)`), expanding signal rings, and translucent `ConeGeometry` sensor/light/radar cones (`depthWrite: false`).
   - Always parent tilted sub-assemblies cleanly into an isolated `Group` (e.g., chair backrests, hinged lids, swing gates) before applying `rotation.x` so bases/legs stay flush with ground level.
-- **Procedural Canvas Textures (`toon.js`):** Paint crisp procedural `CanvasTexture` surfaces (teak planks, interlocking brick *muttam*, plastered laterite walls, Athangudi mosaic mats/dhurries, woven cane, Mangalore tiles, signage, meters, water ripples) with zero external network assets.
+- **Procedural Canvas Textures, Shaders & Cutouts (`toon.js` / `textures.js`):** Paint crisp procedural `CanvasTexture` surfaces (teak planks, interlocking brick *muttam*, plastered laterite walls, Athangudi mosaic mats/dhurries, woven cane, Mangalore tiles, signage, meters) cleanly offline — or bundle **`gemini-nano-banana-3`** transparent PNG/layered SVG artwork in `public/textures/` for ornate murals, signage, and foliage cutouts. Add **`threejs-shaders`** (`onBeforeCompile` / custom `ShaderMaterial`) for shimmering summer heat-haze, animated river ripples, or crisp rim-light highlights, and **`pixelfx`** billboard sprites for punchy sparks/splashes when simple spheres fall flat.
 
 ## 6. Authentic Kerala Environment Grammar & Loop Invariant
 
