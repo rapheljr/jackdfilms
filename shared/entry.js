@@ -10,4 +10,6 @@ initStage({
   cueMap,
   subtitles,
   options: sceneConfig || {},
+}).catch((err) => {
+  console.error('Stage initialization failed:', err);
 });

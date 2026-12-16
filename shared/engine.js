@@ -67,7 +67,7 @@ export function syncSubtitle(t, subtitles, ui) {
   }
 }
 
-export function initStage({
+export async function initStage({
   createWorld,
   applyTimeline,
   cueMap,
@@ -95,41 +95,51 @@ export function initStage({
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
-  const bgHex = options.background ?? 0xdfd0b0;
+  const isOutdoor = options.preset === 'outdoor';
+  const bgHex = options.background ?? (isOutdoor ? 0xd9e8f5 : 0xdfd0b0);
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(bgHex);
-  scene.fog = new THREE.Fog(bgHex, options.fogNear ?? 28, options.fogFar ?? 52);
+  scene.fog = new THREE.Fog(bgHex, options.fogNear ?? (isOutdoor ? 18 : 28), options.fogFar ?? (isOutdoor ? 56 : 52));
 
   const pmrem = new THREE.PMREMGenerator(renderer);
   const envRT = pmrem.fromScene(new RoomEnvironment(), 0.04);
   scene.environment = envRT.texture;
-  scene.environmentIntensity = options.environmentIntensity ?? 0.30;
+  scene.environmentIntensity = options.environmentIntensity ?? (isOutdoor ? 0.24 : 0.30);
   pmrem.dispose();
 
-  const hemi = new THREE.HemisphereLight(0xfff6e0, 0x8f7e64, options.hemiIntensity ?? 0.58);
+  const hemi = new THREE.HemisphereLight(
+    isOutdoor ? 0xc2defa : 0xfff6e0,
+    isOutdoor ? 0x6b5c47 : 0x8f7e64,
+    options.hemiIntensity ?? (isOutdoor ? 0.42 : 0.58),
+  );
   scene.add(hemi);
 
-  const keyLight = new THREE.DirectionalLight(0xfff7ea, options.keyIntensity ?? 1.15);
+  const keyLight = new THREE.DirectionalLight(
+    isOutdoor ? 0xfff0d0 : 0xfff7ea,
+    options.keyIntensity ?? (isOutdoor ? 2.15 : 1.15),
+  );
   keyLight.position.set(-4.5, 11.5, 9.5);
   keyLight.castShadow = true;
-  keyLight.shadow.mapSize.set(2048, 2048);
+  const shadowSize = options.shadowSize ?? 4096;
+  keyLight.shadow.mapSize.set(shadowSize, shadowSize);
   keyLight.shadow.camera.near = 1;
-  keyLight.shadow.camera.far = 36;
-  keyLight.shadow.camera.left = -9;
-  keyLight.shadow.camera.right = 9;
-  keyLight.shadow.camera.top = 9;
-  keyLight.shadow.camera.bottom = -9;
-  keyLight.shadow.bias = -0.0005;
+  keyLight.shadow.camera.far = 42;
+  keyLight.shadow.camera.left = -12;
+  keyLight.shadow.camera.right = 12;
+  keyLight.shadow.camera.top = 12;
+  keyLight.shadow.camera.bottom = -12;
+  keyLight.shadow.bias = -0.0004;
+  keyLight.shadow.normalBias = 0.015;
   scene.add(keyLight);
 
-  const rimLight = new THREE.DirectionalLight(0xeef5ff, options.rimIntensity ?? 0.35);
+  const rimLight = new THREE.DirectionalLight(0xeef5ff, options.rimIntensity ?? (isOutdoor ? 0.45 : 0.35));
   rimLight.position.set(7, 6, -4);
   scene.add(rimLight);
 
   const camera = new THREE.PerspectiveCamera(options.fov ?? 38, STAGE_W / STAGE_H, 0.1, 90);
   camera.position.set(0, 2.5, 9.5);
 
-  const world = createWorld(scene);
+  const world = await createWorld(scene);
 
   const msaaRT = new THREE.WebGLRenderTarget(STAGE_W, STAGE_H, { type: THREE.HalfFloatType, samples: 4 });
   const composer = new EffectComposer(renderer, msaaRT);
@@ -156,7 +166,6 @@ export function initStage({
     composer.render();
   };
 
-  window.__renderReady = true;
   window.setTime = (tSec) => renderAt(tSec);
   window.getDuration = () => duration;
   window.setThumb = ({ t, title, sub, kicker } = {}) => {
@@ -183,7 +192,9 @@ export function initStage({
   const isCapture = new URLSearchParams(window.location.search).get('capture') === '1';
   if (isCapture) {
     renderAt(0);
-  } else {
+  }
+  window.__renderReady = true;
+  if (!isCapture) {
     const t0 = performance.now();
     const tick = (now) => {
       renderAt((now - t0) / 1000);

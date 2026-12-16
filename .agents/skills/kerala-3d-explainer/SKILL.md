@@ -35,7 +35,7 @@ Read both supporting guides alongside this workflow:
 
 Create every new episode inside **`episodes/<slug>/`** containing ONLY the episode's unique files (`audio.py`, `src/world.js`, `src/timeline.js`, plus optional episode shaders/textures). **Never copy `package.json`, `node_modules`, fonts, `index.html`, `render_video.mjs`, or `verify_scene.mjs` per episode** — reuse the cross-platform root toolkit:
 - `shared/tts.py` & `shared/audio_mix.py` — Gemini 3.8 TTS (`channel_voice.json`, Windows/Mac safe, zero `SIGALRM`) + 48 kHz ducked/loudnorm audio mixer
-- `shared/engine.js` & `shared/lookdev.js` — `RoomEnvironment`, MSAA Bloom, HUD bindings, `makeBoldExtrude`, `makeDualBubbleInstanced`
+- `shared/engine.js` & `shared/lookdev.js` — `RoomEnvironment`, MSAA Bloom, HUD/thumb bindings (`await createWorld` async-safe), `makeBoldExtrude`, `makeDualBubbleInstanced`, and cached `loadStyledGLB` (for Kenney CC0 background props)
 - `shared/verify_scene.mjs` & `shared/render_video.mjs` — parameterized (`EPISODE=<slug>` / `--episode=<slug>`), auto-selecting `metal` (Mac) or `d3d11` (Windows) ANGLE WebGL
 
 ---
