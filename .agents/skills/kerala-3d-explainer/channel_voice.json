@@ -1,0 +1,18 @@
+{
+  "default": "male",
+  "voice_id": "voice_pqei1g66ct95",
+  "voices": {
+    "male": {
+      "display_name": "JackdFilms Kerala Host v1",
+      "voice_id": "voice_pqei1g66ct95",
+      "language_code": "ml-IN",
+      "prompt": "An expressive, friendly late-20s Kerala male storyteller and science explainer with a warm, grounded baritone timbre and crisp close-mic podcast studio presence. Speaks natural conversational Malayalam with authentic Kerala rhythm and smooth pronunciation of everyday English technical words like bullet, cartridge, transformer, and 34,000 PSI. Curious, engaging, punchy pacing without sounding robotic or overly theatrical."
+    },
+    "female": {
+      "display_name": "JackdFilms Kerala Female Host v1",
+      "voice_id": "voice_l9knh1ndvya6",
+      "language_code": "ml-IN",
+      "prompt": "An expressive, warm, bright late-20s Kerala female storyteller and science explainer with an engaging, melodic voice and crisp close-mic podcast studio presence. Speaks natural conversational Malayalam with authentic Kerala rhythm and smooth, clear pronunciation of everyday English technical terms like bullet, cartridge, transformer, and 34,000 PSI. Confident, curious, punchy pacing without sounding robotic or overly dramatic."
+    }
+  }
+}

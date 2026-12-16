@@ -31,7 +31,7 @@ Always verify every background prop and surface in `verify_sheet.jpg` against a 
 
 ## 3. Content-Driven Voice Synthesis (`gemini-3.8-flash-tts`)
 
-- **Model:** Always default to **`gemini-3.8-flash-tts`** for Malayalam explainers; it handles both Malayalam cadence and embedded English technical terms cleanly.
+- **Model & Voice Choice (Never Blindly Hardcode One Default Preset):** Always use **`gemini-3.8-flash-tts`** for Malayalam explainers, but do **not** default blindly to `Puck` on every Reel. Read the saved channel brand voice in `../channel_voice.json` (`JackdFilms Kerala Host v1`) by default for flagship brand explainers, choose another preset (`Puck`, `Kore`, etc.) when contrast fits the topic, or run `../scripts/design_channel_voice.py` (`client.voices.create()`) to design new personas.
 - **API Settings:** `http_options=types.HttpOptions(api_version="v1beta", timeout=90_000)` with a `signal.alarm(95)` safety timeout; pass tone and delivery direction in `annotations` (`{"type": "speech_metadata", "style": ...}`), keeping `text` strictly as the verbatim transcript.
 - **Tailor Style Prompt to Topic & Beat (Never Copy One Fixed String):** Choose the narrative voice and per-turn `style` prompt from the content's genre and emotional arc:
   - *Hardware / How-It-Works:* `"crisp, curious, upbeat Malayalam tech explainer, clear articulation of English loanwords"`
