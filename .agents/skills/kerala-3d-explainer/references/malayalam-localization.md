@@ -53,3 +53,7 @@ Always verify every background prop and surface in `verify_sheet.jpg` against a 
   - **`#counter-float` (`top: 15.5%`):** High-impact animated numeric readout (`8,000 TIMES/SEC`) counting cleanly alongside action beats.
   - **`#power-hud` (`top: 29.5%`):** Concise 2-row 10-cell meter HUD (`voltage` / `current`, `GYRO Hz` / `MOTOR ADJ`), keeping labels ≤ 10 chars inside `~160–170px` `.hud-label`.
 - **Word-Group Pop Subtitles (`#subtitle-wrap`, `bottom: 18%`):** Group adjacent words up to `~18` characters and distribute durations linearly by character weight across each placed slice (`src/cue_map.json`).
+- **Reel & Shorts Cover Thumbnail (`#thumb-overlay`, `render_thumb.mjs`):**
+  - Keep thumbnail headlines crisp (`2–4` words max, e.g. kicker `"9×19MM"` + title `"ഇതല്ല ബുള്ളറ്റ്!"` or crisp English/Malayalam contrast + short 2–3 word Malayalam kicker).
+  - Always place cover typography and the hero cutaway **inside the center `1:1` profile-grid safe zone (`y = 420..1500px` of `1080×1920`)** so headlines never slice off when Instagram crops the Reel cover to `1:1` or `3:4` on the profile grid (`render_thumb.mjs` outputs `thumb_check.jpg` showing `9:16` + `1:1` side-by-side).
+  - Hide running subtitles (`#subtitle-wrap`), video badges, and secondary counters on the cover image so it reads cleanly even as a tiny feed thumbnail (optionally pair with **`gemini-nano-banana-3`** when an editorial illustrated cover poster is requested).

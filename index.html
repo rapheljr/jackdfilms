@@ -243,6 +243,55 @@
       opacity: 0;
       max-width: 940px;
     }
+
+    /* Reel / Shorts Cover Overlay (strictly inside 1:1 grid safe zone y=420..1500px!) */
+    #thumb-overlay {
+      position: absolute;
+      top: 432px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 940px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      text-align: center;
+      z-index: 40;
+      pointer-events: none;
+    }
+    #thumb-kicker {
+      display: inline-block;
+      background: #e63628;
+      color: #ffffff;
+      border: 4px solid #15191f;
+      border-radius: 999px;
+      padding: 6px 24px;
+      box-shadow: 0 5px 0 #15191f;
+      font-family: 'FredokaLocal', 'AnekMalayalamLocal', sans-serif;
+      font-weight: 800;
+      font-size: 28px;
+      letter-spacing: 0.04em;
+    }
+    #thumb-title {
+      font-family: 'AnekMalayalamLocal', 'FredokaLocal', 'NotoSansMalayalamLocal', sans-serif;
+      font-weight: 800;
+      font-size: 72px;
+      line-height: 1.06;
+      color: #ffd34e;
+      -webkit-text-stroke: 11px #15191f;
+      paint-order: stroke fill;
+      text-shadow: 0 8px 0 #15191f, 0 14px 28px rgba(0, 0, 0, 0.35);
+    }
+    #thumb-sub {
+      font-family: 'AnekMalayalamLocal', 'FredokaLocal', 'NotoSansMalayalamLocal', sans-serif;
+      font-weight: 800;
+      font-size: 38px;
+      line-height: 1.15;
+      color: #ffffff;
+      -webkit-text-stroke: 7px #15191f;
+      paint-order: stroke fill;
+      text-shadow: 0 5px 0 #15191f;
+    }
   </style>
 </head>
 <body>
@@ -268,6 +317,11 @@
     </div>
     <div id="subtitle-wrap">
       <div id="subtitle-pill"></div>
+    </div>
+    <div id="thumb-overlay">
+      <div id="thumb-kicker"></div>
+      <div id="thumb-title"></div>
+      <div id="thumb-sub"></div>
     </div>
   </div>
   <script type="module" src="/shared/entry.js"></script>

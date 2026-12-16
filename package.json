@@ -8,7 +8,8 @@
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1 --port 4178 --strictPort",
     "verify": "node shared/verify_scene.mjs",
-    "render": "node shared/render_video.mjs"
+    "render": "node shared/render_video.mjs",
+    "thumb": "node shared/render_thumb.mjs"
   },
   "dependencies": {
     "three": "^0.186.0"

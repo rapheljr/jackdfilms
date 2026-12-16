@@ -24,10 +24,21 @@ export function getUIHandles() {
     calloutLabel: document.getElementById('callout-label'),
     calloutArrow: document.getElementById('callout-arrow'),
     subtitlePill: document.getElementById('subtitle-pill'),
+    thumbOverlay: document.getElementById('thumb-overlay'),
+    thumbKicker: document.getElementById('thumb-kicker'),
+    thumbTitle: document.getElementById('thumb-title'),
+    thumbSub: document.getElementById('thumb-sub'),
   };
 }
 
 export function resetUI(ui) {
+  ui.badgeTop.style.display = '';
+  ui.stampMain.style.display = '';
+  ui.stampSub.style.display = '';
+  ui.counterFloat.style.display = '';
+  ui.hudChip.style.display = 'flex';
+  ui.calloutTag.style.display = 'flex';
+  ui.subtitlePill.style.display = 'inline-block';
   ui.crossX.style.opacity = '0';
   ui.counterFloat.style.opacity = '0';
   ui.hudChip.style.opacity = '0';
@@ -36,6 +47,7 @@ export function resetUI(ui) {
   ui.stampSub.style.opacity = '0';
   ui.stampMain.className = 'stamp';
   ui.stampSub.className = 'stamp sub-ml';
+  if (ui.thumbOverlay) ui.thumbOverlay.style.display = 'none';
 }
 
 export function syncSubtitle(t, subtitles, ui) {
@@ -147,6 +159,26 @@ export function initStage({
   window.__renderReady = true;
   window.setTime = (tSec) => renderAt(tSec);
   window.getDuration = () => duration;
+  window.setThumb = ({ t, title, sub, kicker } = {}) => {
+    const tThumb = t ?? cueMap.THUMB?.t ?? duration * 0.4;
+    renderAt(tThumb);
+    // Clean clutter from video HUD immediately (bypass CSS opacity transition)
+    ui.badgeTop.style.display = 'none';
+    ui.stampMain.style.display = 'none';
+    ui.stampSub.style.display = 'none';
+    ui.counterFloat.style.display = 'none';
+    ui.hudChip.style.display = 'none';
+    ui.calloutTag.style.display = 'none';
+    ui.subtitlePill.style.display = 'none';
+    ui.thumbOverlay.style.display = 'flex';
+    const kTxt = kicker ?? cueMap.THUMB?.kicker ?? '';
+    ui.thumbKicker.textContent = kTxt;
+    ui.thumbKicker.style.display = kTxt ? 'inline-block' : 'none';
+    ui.thumbTitle.textContent = title ?? cueMap.THUMB?.title ?? 'HOW IT WORKS?';
+    const sTxt = sub ?? cueMap.THUMB?.sub ?? '';
+    ui.thumbSub.textContent = sTxt;
+    ui.thumbSub.style.display = sTxt ? 'block' : 'none';
+  };
 
   const isCapture = new URLSearchParams(window.location.search).get('capture') === '1';
   if (isCapture) {
