@@ -203,7 +203,9 @@ export async function loadStyledGLB(
     targetHeight = null,
     groundY = 0,
     centerXZ = true,
-    outlineWidth = 0.018,
+    outlineWidth = 0.014,
+    edgeInk = true,
+    tintHex = null,
     colorMap = null,
     roughness = 0.72,
     metalness = 0.06,
@@ -220,6 +222,9 @@ export async function loadStyledGLB(
   const outlineMat = outlineWidth > 0
     ? new THREE.ShaderMaterial({
         side: THREE.BackSide,
+        polygonOffset: true,
+        polygonOffsetFactor: 2,
+        polygonOffsetUnits: 2,
         uniforms: { uWidth: { value: outlineWidth }, uColor: { value: new THREE.Color(0x181c22) } },
         vertexShader: `
           uniform float uWidth;
@@ -245,21 +250,28 @@ export async function loadStyledGLB(
       const mat = obj.material.clone();
       if (colorMap && mat.name && colorMap[mat.name] !== undefined) {
         mat.color.set(colorMap[mat.name]);
+      } else if (tintHex !== null && 'color' in mat) {
+        mat.color.multiply(new THREE.Color(tintHex));
       }
       if ('roughness' in mat) mat.roughness = roughness;
       if ('metalness' in mat) mat.metalness = metalness;
       obj.material = mat;
     }
-    if (outlineMat && obj.geometry) {
+    if ((outlineMat || edgeInk) && obj.geometry) {
       toOutline.push(obj);
     }
   });
 
   for (const mesh of toOutline) {
-    const hull = new THREE.Mesh(mesh.geometry, outlineMat);
-    hull.castShadow = false;
-    hull.receiveShadow = false;
-    mesh.add(hull);
+    if (outlineMat) {
+      const hull = new THREE.Mesh(mesh.geometry, outlineMat);
+      hull.castShadow = false;
+      hull.receiveShadow = false;
+      mesh.add(hull);
+    }
+    if (edgeInk) {
+      addEdgeInk(mesh, 28);
+    }
   }
 
   // Normalize scale and ground neatly, compensating outline uWidth for model scale

@@ -12,6 +12,7 @@ dist/
 
 # Downloaded third-party reference footage & generated heavy renders
 /references/
+/public/assets/kenney/
 **/output/
 **/out/
 **/stills/
