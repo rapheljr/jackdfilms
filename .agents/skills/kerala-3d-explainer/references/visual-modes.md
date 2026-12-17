@@ -8,7 +8,7 @@ Choose the visual mode in Stage 0 based on the reference URL — or, for origina
 | **Outdoor Toon Story** | `'outdoor'` | `fetch_kenney.py` + `loadStyledGLB` + `makeCharacterCard` + `makeGroundScatter` | True stories, outdoor railways, towns, farms, Kerala yards |
 | **Documentary Evidence Wall** | `'documentary'` | `buildEvidenceWallSet` + `makeEvidenceCardTexture` + red yarn curves | History, mystery, scandals, archival timeline stories |
 | **One-Take Kerala Room** | `'studio'` | `buildOneTakeRoomSet` (teak desk, mullioned window, framed art, ceiling) | Everyday household objects, continuous single-take explainers |
-| **Realistic PBR Cutaway** | `'pbr'` | `createPBRCutawayKit` (`MeshPhysicalMaterial` glass, aluminum, leader lines) | Sleek engineering hardware (turbines, GPUs, sensors) without comic ink |
+| **Realistic PBR Cutaway** | `'pbr'` | `createPBRCutawayKit` (HDR softbox IBL, brushed/knurled/grain `roughnessMap`+`bumpMap`, `clearcoat`, transmissive glass, `makeContactShadow`, optional `dof`) | Sleek engineering hardware (turbines, GPUs, optics, actuators) without comic ink |
 | **Canvas Motion / Card UI** | `'canvas'` | `buildMotionCanvasSet` + `makeUICardTexture` + animated counters/pills | Data stories, economics, app/AI promos, kinetic explainers |
 
 ## Usage Guidelines

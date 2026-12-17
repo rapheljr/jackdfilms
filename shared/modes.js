@@ -286,19 +286,182 @@ export function buildOneTakeRoomSet(scene) {
 
 // ==================== 3. REALISTIC PBR INSIDE-OUT CUTAWAY KIT ====================
 
+export function makeBrushedMetalMaps({ size = 512, contrast = 32 } = {}) {
+  const [rc, rctx] = makeCanvas(size, size);
+  const [bc, bctx] = makeCanvas(size, size);
+  rctx.fillStyle = '#555555';
+  rctx.fillRect(0, 0, size, size);
+  bctx.fillStyle = '#808080';
+  bctx.fillRect(0, 0, size, size);
+
+  for (let y = 0; y < size; y++) {
+    const v = ((y * 73) % 100) / 100;
+    const rShade = Math.round(62 + v * contrast);
+    const bShade = Math.round(114 + v * 28);
+    rctx.fillStyle = `rgb(${rShade},${rShade},${rShade})`;
+    rctx.fillRect(0, y, size, 1);
+    bctx.fillStyle = `rgb(${bShade},${bShade},${bShade})`;
+    bctx.fillRect(0, y, size, 1);
+  }
+  for (let i = 0; i < 650; i++) {
+    const y = (i * 197) % size;
+    const x = (i * 89) % size;
+    const len = 60 + (i % 140);
+    rctx.fillStyle = i % 2 === 0 ? 'rgba(195,195,195,0.22)' : 'rgba(25,25,25,0.25)';
+    rctx.fillRect(x, y, len, 1);
+    bctx.fillStyle = i % 2 === 0 ? 'rgba(220,220,220,0.25)' : 'rgba(40,40,40,0.25)';
+    bctx.fillRect(x, y, len, 1);
+  }
+
+  const roughnessMap = new THREE.CanvasTexture(rc);
+  const bumpMap = new THREE.CanvasTexture(bc);
+  for (const t of [roughnessMap, bumpMap]) {
+    t.wrapS = THREE.RepeatWrapping;
+    t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(2, 2);
+  }
+  return { roughnessMap, bumpMap };
+}
+
+export function makeKnurledMaps({ size = 256, cell = 16 } = {}) {
+  const [rc, rctx] = makeCanvas(size, size);
+  const [bc, bctx] = makeCanvas(size, size);
+  rctx.fillStyle = '#4a4a4a';
+  rctx.fillRect(0, 0, size, size);
+  bctx.fillStyle = '#505050';
+  bctx.fillRect(0, 0, size, size);
+
+  bctx.strokeStyle = '#efefef';
+  bctx.lineWidth = 4;
+  rctx.strokeStyle = '#a8a8a8';
+  rctx.lineWidth = 3;
+  for (let d = -size; d < size * 2; d += cell) {
+    for (const ctx of [bctx, rctx]) {
+      ctx.beginPath();
+      ctx.moveTo(d, 0);
+      ctx.lineTo(d + size, size);
+      ctx.moveTo(d + size, 0);
+      ctx.lineTo(d, size);
+      ctx.stroke();
+    }
+  }
+  const roughnessMap = new THREE.CanvasTexture(rc);
+  const bumpMap = new THREE.CanvasTexture(bc);
+  for (const t of [roughnessMap, bumpMap]) {
+    t.wrapS = THREE.RepeatWrapping;
+    t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(4, 2);
+  }
+  return { roughnessMap, bumpMap };
+}
+
+export function makePolymerGrainMaps({ size = 256 } = {}) {
+  const [rc, rctx] = makeCanvas(size, size);
+  const [bc, bctx] = makeCanvas(size, size);
+  rctx.fillStyle = '#929292';
+  rctx.fillRect(0, 0, size, size);
+  bctx.fillStyle = '#808080';
+  bctx.fillRect(0, 0, size, size);
+
+  for (let i = 0; i < 3200; i++) {
+    const x = (i * 149) % size;
+    const y = (i * 223) % size;
+    const light = i % 2 === 0;
+    rctx.fillStyle = light ? 'rgba(215,215,215,0.28)' : 'rgba(60,60,60,0.28)';
+    rctx.fillRect(x, y, 2, 2);
+    bctx.fillStyle = light ? 'rgba(220,220,220,0.34)' : 'rgba(55,55,55,0.34)';
+    bctx.fillRect(x, y, 2, 2);
+  }
+  const roughnessMap = new THREE.CanvasTexture(rc);
+  const bumpMap = new THREE.CanvasTexture(bc);
+  for (const t of [roughnessMap, bumpMap]) {
+    t.wrapS = THREE.RepeatWrapping;
+    t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(3, 3);
+  }
+  return { roughnessMap, bumpMap };
+}
+
+export function makeContactShadow(width = 3.2, depth = 3.2, opacity = 0.42) {
+  const [c, ctx] = makeCanvas(256, 256);
+  const grad = ctx.createRadialGradient(128, 128, 18, 128, 128, 126);
+  grad.addColorStop(0.0, `rgba(12, 14, 18, ${opacity})`);
+  grad.addColorStop(0.55, `rgba(12, 14, 18, ${opacity * 0.45})`);
+  grad.addColorStop(1.0, 'rgba(12, 14, 18, 0.0)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 256, 256);
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const m = new THREE.Mesh(
+    new THREE.PlaneGeometry(width, depth),
+    new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }),
+  );
+  m.rotation.x = -Math.PI / 2;
+  m.position.y = 0.008;
+  return m;
+}
+
 export function createPBRCutawayKit() {
-  const aluminum = new THREE.MeshStandardMaterial({ color: 0xb9c2cc, roughness: 0.24, metalness: 0.88 });
-  const darkAnodized = new THREE.MeshStandardMaterial({ color: 0x262b33, roughness: 0.34, metalness: 0.78 });
-  const brushedCopper = new THREE.MeshStandardMaterial({ color: 0xd97240, roughness: 0.22, metalness: 0.90 });
+  const brushed = makeBrushedMetalMaps();
+  const knurled = makeKnurledMaps();
+  const polymer = makePolymerGrainMaps();
+
+  const aluminum = new THREE.MeshStandardMaterial({
+    color: 0xc8d0da,
+    roughness: 0.72,
+    metalness: 0.92,
+    roughnessMap: brushed.roughnessMap,
+    bumpMap: brushed.bumpMap,
+    bumpScale: 0.012,
+    envMapIntensity: 1.15,
+  });
+  const darkAnodized = new THREE.MeshStandardMaterial({
+    color: 0x262c35,
+    roughness: 0.85,
+    metalness: 0.74,
+    roughnessMap: polymer.roughnessMap,
+    bumpMap: polymer.bumpMap,
+    bumpScale: 0.015,
+    envMapIntensity: 1.0,
+  });
+  const brushedCopper = new THREE.MeshStandardMaterial({
+    color: 0xe07a48,
+    roughness: 0.65,
+    metalness: 0.94,
+    roughnessMap: brushed.roughnessMap,
+    bumpMap: brushed.bumpMap,
+    bumpScale: 0.014,
+    envMapIntensity: 1.2,
+  });
+  const knurledSteel = new THREE.MeshStandardMaterial({
+    color: 0x8e98a4,
+    roughness: 0.75,
+    metalness: 0.88,
+    roughnessMap: knurled.roughnessMap,
+    bumpMap: knurled.bumpMap,
+    bumpScale: 0.028,
+    envMapIntensity: 1.1,
+  });
+  const glossClearcoat = new THREE.MeshPhysicalMaterial({
+    color: 0xc43124,
+    roughness: 0.16,
+    metalness: 0.12,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.06,
+    envMapIntensity: 1.15,
+  });
   const glassShell = new THREE.MeshPhysicalMaterial({
     color: 0xffffff,
-    roughness: 0.06,
+    roughness: 0.04,
     metalness: 0.0,
-    transmission: 0.86,
-    thickness: 0.35,
-    ior: 1.48,
+    transmission: 0.90,
+    thickness: 0.42,
+    ior: 1.50,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.04,
     transparent: true,
-    opacity: 0.95,
+    opacity: 0.96,
   });
 
   const makeLeaderCallout = (fromVec, toVec, colorHex = 0x2563eb) => {
@@ -317,7 +480,16 @@ export function createPBRCutawayKit() {
     return g;
   };
 
-  return { aluminum, darkAnodized, brushedCopper, glassShell, makeLeaderCallout };
+  return {
+    aluminum,
+    darkAnodized,
+    brushedCopper,
+    knurledSteel,
+    glossClearcoat,
+    glassShell,
+    makeLeaderCallout,
+    makeContactShadow,
+  };
 }
 
 // ==================== 4. CANVAS MOTION GRAPHICS & TALKING-HEAD CARD KIT ====================

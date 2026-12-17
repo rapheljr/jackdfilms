@@ -3,7 +3,33 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { BokehPass } from 'three/examples/jsm/postprocessing/BokehPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
+
+function buildStudioSoftboxScene() {
+  const envScene = new THREE.Scene();
+  envScene.background = new THREE.Color(0x161920);
+
+  const addPanel = (w, h, x, y, z, rx, ry, colHex, intensity) => {
+    const col = new THREE.Color(colHex).multiplyScalar(intensity);
+    const m = new THREE.Mesh(
+      new THREE.PlaneGeometry(w, h),
+      new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide }),
+    );
+    m.position.set(x, y, z);
+    m.rotation.set(rx, ry, 0);
+    envScene.add(m);
+  };
+
+  // Overhead hero softbox diffuser + warm/cool crisp rim light strips + gentle camera-side fill bounce + floor
+  addPanel(16, 12, 0, 12, 2, Math.PI / 2, 0, 0xffffff, 2.8);
+  addPanel(12, 5, -9, 5, 4, 0, Math.PI / 2.6, 0xfff0d4, 3.6);
+  addPanel(10, 6, 9, 4, 3, 0, -Math.PI / 2.4, 0xd8ecff, 3.2);
+  addPanel(14, 3.5, 0, 8, -9, 0.35, 0, 0xffffff, 2.4);
+  addPanel(14, 7, 0, 3.2, 11, 0, 0, 0xfff9f0, 1.45);
+  addPanel(18, 18, 0, -6, 0, -Math.PI / 2, 0, 0x454c58, 0.85);
+  return envScene;
+}
 
 export const STAGE_W = 1080;
 export const STAGE_H = 1920;
@@ -110,7 +136,10 @@ export async function initStage({
   scene.fog = new THREE.Fog(bgHex, options.fogNear ?? cfg.fogNear, options.fogFar ?? cfg.fogFar);
 
   const pmrem = new THREE.PMREMGenerator(renderer);
-  const envRT = pmrem.fromScene(new RoomEnvironment(), 0.04);
+  const envSource = (options.preset === 'pbr' || options.studioSoftboxes)
+    ? buildStudioSoftboxScene()
+    : new RoomEnvironment();
+  const envRT = pmrem.fromScene(envSource, options.preset === 'pbr' ? 0.025 : 0.04);
   scene.environment = envRT.texture;
   scene.environmentIntensity = options.environmentIntensity ?? cfg.env;
   pmrem.dispose();
@@ -152,6 +181,13 @@ export async function initStage({
     options.bloomThreshold ?? 1.65,
   );
   composer.addPass(bloomPass);
+  if (options.dof) {
+    composer.addPass(new BokehPass(scene, camera, {
+      focus: options.dof.focus ?? 6.5,
+      aperture: options.dof.aperture ?? 0.00018,
+      maxblur: options.dof.maxblur ?? 0.006,
+    }));
+  }
   composer.addPass(new OutputPass());
 
   const ui = getUIHandles();
