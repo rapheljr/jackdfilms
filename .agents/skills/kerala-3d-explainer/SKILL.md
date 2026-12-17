@@ -8,9 +8,10 @@ description: >-
 
 Recreate **the exact reference video at the provided URL** shot-for-shot in Three.js (`1080×1920`), matching its lighting, shading richness, camera choreography, pacing, HUD/title stamps, SFX, and loop continuity while adapting every setting, background prop, character, and conversational voiceover into an authentic Kerala Malayalam context.
 
-Read both supporting guides alongside this workflow:
+Read the supporting guides alongside this workflow:
 - [malayalam-localization.md](./references/malayalam-localization.md) — Cultural prop substitution (no Western holdovers), conversational Kerala Malayalam vocabulary, `gemini-3.8-flash-tts`, `lyria-4` / `lemo-opuscar` SFX audio mix, fonts, `.compact` stamps, top badges, counters, and HUD gauges.
 - [threejs-npr-lookdev.md](./references/threejs-npr-lookdev.md) — Three.js NPR lookdev (`MeshStandardMaterial`, `RoomEnvironment` IBL, vertex-normal outlines, **`threejs-shaders`** heat/water/rim passes, **`gemini-nano-banana-3`** transparent cutouts/textures, **`pixelfx`** sprites, 9:16 horizontal FOV framing math, high-craft hardware/PCBs/cutaways, and Kerala architecture/props).
+- [visual-modes.md](./references/visual-modes.md) — Modular scene presets in `shared/modes.js` (`studio`, `outdoor`, `documentary` evidence wall, `One-Take Kerala Room`, `pbr` physical glass/metal cutaway, and `canvas` UI cards).
 
 ---
 

@@ -87,37 +87,38 @@ export async function initStage({
 
   const canvas = document.getElementById('gl');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  const PRESETS = {
+    studio:      { bg: 0xdfd0b0, fogNear: 28, fogFar: 52, env: 0.30, exposure: 0.98, hemiSky: 0xfff6e0, hemiGnd: 0x8f7e64, hemi: 0.58, keyCol: 0xfff7ea, key: 1.15, rim: 0.35 },
+    outdoor:     { bg: 0xd9e8f5, fogNear: 18, fogFar: 56, env: 0.24, exposure: 1.00, hemiSky: 0xc2defa, hemiGnd: 0x6b5c47, hemi: 0.42, keyCol: 0xfff0d0, key: 2.15, rim: 0.45 },
+    pbr:         { bg: 0xe6e8ec, fogNear: 26, fogFar: 56, env: 0.85, exposure: 1.04, hemiSky: 0xffffff, hemiGnd: 0x7b8089, hemi: 0.45, keyCol: 0xfffcf5, key: 1.35, rim: 0.55 },
+    documentary: { bg: 0x1d1916, fogNear: 12, fogFar: 34, env: 0.18, exposure: 1.02, hemiSky: 0xffe4be, hemiGnd: 0x241d17, hemi: 0.34, keyCol: 0xffd599, key: 1.85, rim: 0.38 },
+    canvas:      { bg: 0xf4f1ea, fogNear: 32, fogFar: 64, env: 0.35, exposure: 1.00, hemiSky: 0xffffff, hemiGnd: 0xd8d2c6, hemi: 0.72, keyCol: 0xffffff, key: 0.95, rim: 0.25 },
+  };
+  const cfg = PRESETS[options.preset] || PRESETS.studio;
+
   renderer.setSize(STAGE_W, STAGE_H, false);
   renderer.setPixelRatio(1);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = options.exposure ?? 0.98;
+  renderer.toneMappingExposure = options.exposure ?? cfg.exposure;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
-  const isOutdoor = options.preset === 'outdoor';
-  const bgHex = options.background ?? (isOutdoor ? 0xd9e8f5 : 0xdfd0b0);
+  const bgHex = options.background ?? cfg.bg;
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(bgHex);
-  scene.fog = new THREE.Fog(bgHex, options.fogNear ?? (isOutdoor ? 18 : 28), options.fogFar ?? (isOutdoor ? 56 : 52));
+  scene.fog = new THREE.Fog(bgHex, options.fogNear ?? cfg.fogNear, options.fogFar ?? cfg.fogFar);
 
   const pmrem = new THREE.PMREMGenerator(renderer);
   const envRT = pmrem.fromScene(new RoomEnvironment(), 0.04);
   scene.environment = envRT.texture;
-  scene.environmentIntensity = options.environmentIntensity ?? (isOutdoor ? 0.24 : 0.30);
+  scene.environmentIntensity = options.environmentIntensity ?? cfg.env;
   pmrem.dispose();
 
-  const hemi = new THREE.HemisphereLight(
-    isOutdoor ? 0xc2defa : 0xfff6e0,
-    isOutdoor ? 0x6b5c47 : 0x8f7e64,
-    options.hemiIntensity ?? (isOutdoor ? 0.42 : 0.58),
-  );
+  const hemi = new THREE.HemisphereLight(cfg.hemiSky, cfg.hemiGnd, options.hemiIntensity ?? cfg.hemi);
   scene.add(hemi);
 
-  const keyLight = new THREE.DirectionalLight(
-    isOutdoor ? 0xfff0d0 : 0xfff7ea,
-    options.keyIntensity ?? (isOutdoor ? 2.15 : 1.15),
-  );
+  const keyLight = new THREE.DirectionalLight(cfg.keyCol, options.keyIntensity ?? cfg.key);
   keyLight.position.set(-4.5, 11.5, 9.5);
   keyLight.castShadow = true;
   const shadowSize = options.shadowSize ?? 4096;
@@ -132,7 +133,7 @@ export async function initStage({
   keyLight.shadow.normalBias = 0.015;
   scene.add(keyLight);
 
-  const rimLight = new THREE.DirectionalLight(0xeef5ff, options.rimIntensity ?? (isOutdoor ? 0.45 : 0.35));
+  const rimLight = new THREE.DirectionalLight(0xeef5ff, options.rimIntensity ?? cfg.rim);
   rimLight.position.set(7, 6, -4);
   scene.add(rimLight);
 
