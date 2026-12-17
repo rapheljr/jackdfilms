@@ -52,7 +52,7 @@
 
     #badge-top {
       position: absolute;
-      top: 96px;
+      top: 128px;
       left: 50%;
       transform: translateX(-50%);
       background: rgba(25, 31, 40, 0.88);
@@ -220,7 +220,7 @@
 
     #subtitle-wrap {
       position: absolute;
-      bottom: 245px;
+      bottom: 430px;
       left: 50%;
       transform: translateX(-50%);
       width: 960px;
@@ -292,6 +292,28 @@
       paint-order: stroke fill;
       text-shadow: 0 5px 0 #15191f;
     }
+
+    /* Live Reels / YT Shorts Safe-Zone QA Overlay (active only on ?safezone=1) */
+    #safezone-guide {
+      position: absolute;
+      inset: 0;
+      display: none;
+      z-index: 90;
+      pointer-events: none;
+    }
+    #safezone-guide .sz-top {
+      position: absolute; top: 0; left: 0; right: 0; height: 115px;
+      background: rgba(235, 59, 43, 0.24); border-bottom: 2px dashed rgba(255, 255, 255, 0.8);
+    }
+    #safezone-guide .sz-right {
+      position: absolute; right: 0; top: 720px; width: 155px; height: 760px;
+      background: rgba(235, 59, 43, 0.24); border-left: 2px dashed rgba(255, 255, 255, 0.8);
+      border-top-left-radius: 18px; border-bottom-left-radius: 18px;
+    }
+    #safezone-guide .sz-bottom {
+      position: absolute; left: 0; right: 0; bottom: 0; height: 410px;
+      background: rgba(235, 59, 43, 0.24); border-top: 2px dashed rgba(255, 255, 255, 0.8);
+    }
   </style>
 </head>
 <body>
@@ -322,6 +344,11 @@
       <div id="thumb-kicker"></div>
       <div id="thumb-title"></div>
       <div id="thumb-sub"></div>
+    </div>
+    <div id="safezone-guide">
+      <div class="sz-top"></div>
+      <div class="sz-right"></div>
+      <div class="sz-bottom"></div>
     </div>
   </div>
   <script type="module" src="/shared/entry.js"></script>

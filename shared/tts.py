@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cross-platform Gemini 3.8 Flash TTS helper loading channel_voice.json (Windows + macOS safe)."""
+"""Cross-platform Gemini 3.8 Flash TTS helper loading channel_voice.json (single + multi-speaker)."""
 
 from __future__ import annotations
 
@@ -36,6 +36,8 @@ def load_env_key(episode_dir: Path | None = None) -> str:
 def resolve_voice(role: str = "male", explicit_voice: str | None = None) -> str:
     if explicit_voice:
         return explicit_voice
+    if role.startswith("voice_"):
+        return role
     if VOICE_PROFILE.is_file():
         data = json.loads(VOICE_PROFILE.read_text(encoding="utf-8"))
         if role in data.get("voices", {}):
@@ -52,7 +54,7 @@ def synthesize_tts_parts(
     voice: str | None = None,
     episode_dir: Path | None = None,
 ) -> list[Path]:
-    """Synthesize grouped narration parts using gemini-3.8-flash-tts (no Unix-only SIGALRM)."""
+    """Synthesize single-speaker narration parts using gemini-3.8-flash-tts."""
     from google import genai
     from google.genai import types
 
@@ -87,3 +89,51 @@ def synthesize_tts_parts(
         print(f"  saved {out_wav} ({out_wav.stat().st_size} bytes)")
         saved.append(out_wav)
     return saved
+
+
+def synthesize_dialogue(
+    fname: str,
+    turns: list[tuple[str, str, str]],
+    speakers: dict[str, str],
+    out_dir: Path,
+    episode_dir: Path | None = None,
+) -> Path:
+    """
+    Synthesize multi-speaker Malayalam conversation via gemini-3.8-flash-tts.
+    turns: list of (speaker_name, text, style)
+    speakers: mapping of speaker_name -> 'male' | 'female' | preset_name | custom voice_id
+    """
+    from google import genai
+    from google.genai import types
+
+    api_key = load_env_key(episode_dir)
+    client = genai.Client(
+        api_key=api_key,
+        http_options=types.HttpOptions(api_version="v1beta", timeout=90_000),
+    )
+    out_dir.mkdir(parents=True, exist_ok=True)
+    out_wav = out_dir / fname
+
+    speech_cfg = [
+        {"speaker": spk, "voice": resolve_voice(role_or_id)}
+        for spk, role_or_id in speakers.items()
+    ]
+    content_turns = [
+        {
+            "type": "text",
+            "text": text,
+            "annotations": [{"type": "speech_metadata", "speaker": spk, "style": style}],
+        }
+        for spk, text, style in turns
+    ]
+
+    print(f"Synthesizing dialogue {fname} ({len(turns)} turns, {list(speakers.keys())})...")
+    interaction = client.interactions.create(
+        model="gemini-3.8-flash-tts",
+        input=[{"type": "user_input", "content": content_turns}],
+        response_format={"type": "audio"},
+        generation_config={"speech_config": speech_cfg},
+    )
+    out_wav.write_bytes(base64.b64decode(interaction.output_audio.data))
+    print(f"  saved {out_wav} ({out_wav.stat().st_size} bytes)")
+    return out_wav

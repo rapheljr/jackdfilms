@@ -1,0 +1,10 @@
+{
+  "name": "JackdFilms",
+  "handle": "@jackdfilms",
+  "badgeText": "JACKDFILMS • SCIENCE IN 3D",
+  "accentHex": "#ffcf42",
+  "badgeBg": "rgba(22, 27, 34, 0.90)",
+  "badgeBorder": "#ffcf42",
+  "defaultMaleVoice": "voice_pqei1g66ct95",
+  "defaultFemaleVoice": "voice_l9knh1ndvya6"
+}

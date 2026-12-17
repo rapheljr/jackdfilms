@@ -15,25 +15,28 @@ Read the supporting guides alongside this workflow:
 
 ---
 
-## Stage 0 — Dual-Track Entry (Reference URL OR Original Topic)
+## Stage 0 — Research, Fact-Verification & Original Blueprint (Required First Step)
 
-Choose **Track A** if given a reference video URL, or **Track B** if given a topic, article, or talking-head video clip:
+**Track B (Original Researched Topic) is the default for publishing; any reference URL (Track A) is studied strictly for visual lookdev and pacing — never 1:1 script or gag cloning.**
 
-### Track A — Reference Video Deconstruction (When Given a URL)
-1. **Fetch & Inspect Video + Transcript:** Run `watch` (with Gemini continuous video mode when available) or `yt-dlp` to capture the reference MP4 and verbatim transcript (`gemini-transcribe-1`).
-2. **Generate Cut-Aware Contact Sheets (`extract_ref.py`):** Run [extract_ref.py](./scripts/extract_ref.py) (`python .agents/skills/kerala-3d-explainer/scripts/extract_ref.py <ref.mp4> scratch/ref_frames`) to extract every FFmpeg `scdet` camera cut, shot midpoint, and `1 fps` floor without flooding context (plus `--burst <start> <dur> --burst-fps 6` for ultra-fast micro-beats), then view `scratch/ref_frames/ref_sheet*.jpg` with `read_file`.
-3. **Extract Lookdev, Cue Sheet & Micro-Detail Inventory:** Document lighting contrast, shading style, outline thickness, every shot beat (`0.00s` -> end), and the **Mandatory Stage 0 Micro-Detail & Secondary-Prop Inventory** (fasteners/pins, slots/serrations, coil springs, surface hatches, particle/bubble clusters, comic impact ticks, and curved/chamfered contours) before writing audio or code.
+### Mandatory Fact-Verification & "Original +1" Gate (Zero Single-Video Reliance)
+1. **Verify Every Claim Across `2+` Primary Sources (`SOURCES.md`):** Before writing narration (`audio.py`) or rendering numbers (`STAMPS`), verify all technical figures, dates, tolerances, and physics via `search_web` (manuals, standards like SAAMI/IEEE/IS, Wikipedia citations, or Indian agency data like KSEB/Railways) and log them in `episodes/<slug>/SOURCES.md`. Drop or qualify any claim that lacks independent confirmation.
+2. **"Original +1" Value-Add Rule:** Every episode must contribute original researched depth beyond any inspiration clip: at least **one deeper "why/how" mechanism** (failure mode, trade-off, edge tolerance) **plus one verified Indian/Kerala context** grounded in facts — with a **fresh shot list** and `JackdFilms` branding (`brand.json`).
 
-### Track B — Original Topic / Talking-Head Canvas Blueprint (When No URL Is Given)
+### Track A — Reference URL Study (Lookdev & Pacing Benchmark Only)
+1. **Inspect Lookdev & Pacing:** Run `watch` (or `yt-dlp`) and [extract_ref.py](./scripts/extract_ref.py) (`python .agents/skills/kerala-3d-explainer/scripts/extract_ref.py <ref.mp4> scratch/ref_frames`, plus `--burst <start> <dur> --burst-fps 6`) to study lighting contrast, outline stroke weight, camera cut cadence, and SFX pacing — **do not translate the reference script or clone its exact jokes/shot sequence verbatim** unless the user explicitly instructs a private technical parity study.
+2. **Write Fresh Blueprint & Micro-Detail Inventory:** Design your original researched shots in `visual-modes.md` style, listing fasteners/pins, slots/serrations, coil springs, surface hatches, particle/bubble clusters, comic ticks, and curved/chamfered contours before writing audio or code.
+
+### Track B — Original Topic / Talking-Head Canvas Blueprint (Default)
 1. **Pick Visual Mode from [visual-modes.md](./references/visual-modes.md):** Match format to subject (`pbr` for flagship hardware, `documentary` for history/mysteries, `outdoor` for true stories/towns, `studio` for inside-machine cutaways, `canvas` + optional `shared/prep_pip.py` `makeTalkingHeadPiP` when pairing a real speaker clip with floating 3D cards/diagrams).
-2. **Structure Viral Retention Beats (`30–65s`):** Map **Hook** (surprising claim in `0–3s`) -> **Setup** -> **2–3 Escalation Beats** (camera shifts every `~2.0–2.5s`) -> **Payoff / Science Why** -> **Loop Callback** back into `0.00s`.
+2. **Structure Viral Retention Beats (`30–65s`):** Map **Hook** (surprising verified claim in `0–3s`) -> **Setup** -> **2–3 Escalation Beats** (camera shifts every `~2.0–2.5s`) -> **Original +1 Payoff** -> **Loop Callback** back into `0.00s`.
 3. **Write Shot-by-Shot Micro-Detail Inventory:** Before running Stage 2 audio or Stage 3 code, write the explicit secondary-prop & VFX checklist for every planned shot (fasteners, scatter, dual-layer instanced bubbles, `water`/`fire` shaders, lip-sync triggers via `vo_amp`).
 
-## Stage 1 — Shot-for-Shot Kerala Localization & Cultural Prop Audit
+## Stage 1 — Original Kerala Malayalam Adaptation & Cultural Prop Audit
 
-1. **Preserve 1:1 Narrative & Visual Beats:** Mirror the exact causal progression, camera moves, prop interactions, cutaways, and visual humor of the URL video — do not drop shots or simplify complex reveals into flat placeholders.
-2. **Cultural Prop Audit (Zero Western Holdovers):** Preserve each prop's **functional role** in the shot, while replacing non-Kerala suburban/interior items cleanly — e.g., swap wood picket fences for **laterite/plastered compound walls (`മതിൽ`)**, swap BBQ kettle grills for a **stepped Tulasi Thara (`തുളസിത്തറ`) or brass *uruli* (`ഉരുളി`)**, swap US Adirondack lawn chairs for **Nilambur teak & woven cane veranda chairs (`ചാരുക്കസേര`)**, swap retro Western rugs for **Athangudi mandala floor tiles / cotton *dhurries* (`ജമുക്കാളം`)**, and dress indoor walls with **framed Kathakali art**. See [malayalam-localization.md](./references/malayalam-localization.md).
-3. **Write Conversational Kerala Malayalam (`BEATS`):** Adapt meaning phrase-for-phrase in natural spoken Kerala Malayalam, keeping widely used English/Malayalam everyday loanwords (`സ്റ്റെപ്പ്-അപ്പ് ട്രാൻസ്‌ഫോർമർ`, `എം.സി.ബി`, `ഡാം ഷട്ടർ`, `സെൻസർ`, `ജി.പി.എസ്`, `ഇമ്മ്യൂൺ സെൽ`, `സർവർ`) over awkward literal translations.
+1. **Brand Signature (`brand.json`) & Original Framing:** Load consistent `JackdFilms` visual identity from `brand.json` (`badgeBg`, `badgeBorder`, recurring `makeCharacterCard` host or style accents) alongside your custom `channel_voice.json` voices.
+2. **Cultural Prop Audit (Zero Western Holdovers):** Preserve functional roles while localizing environments cleanly — **laterite/plastered walls (`മതിൽ`)**, **Tulasi Thara (`തുളസിത്തറ`)**, **Nilambur teak veranda chairs (`ചാരുക്കസേര`)**, **Athangudi mosaic floor tiles / cotton *dhurries***, and **framed Kathakali art**. See [malayalam-localization.md](./references/malayalam-localization.md).
+3. **Write Natural Spoken Kerala Malayalam (`BEATS`):** Phrase points in natural spoken Kerala Malayalam (`SOURCES.md` verified), keeping everyday loanwords (`സ്റ്റെപ്പ്-അപ്പ് ട്രാൻസ്‌ഫോർമർ`, `എം.സി.ബി`, `ഡാം ഷട്ടർ`, `സെൻസർ`, `ജി.പി.എസ്`, `ഇമ്മ്യൂൺ സെൽ`, `സർവർ`) over stiff literal translations.
 
 ## Shared Monorepo Layout (No Boilerplate Duplication)
 
@@ -47,12 +50,11 @@ Create every new episode inside **`episodes/<slug>/`** containing ONLY the episo
 
 ## Stage 2 — Audio-First Pipeline (`gemini-3.8-flash-tts` + `cue_map.json`)
 
-1. **Content-Matched Voice Synthesis:** Tailor `speech_metadata.style` (and multi-turn `style` / `speaker` assignments when the story has distinct emotional shifts or dialogue quotes) directly to the topic and beat tone rather than reusing one generic prompt; join matching beats with `" ... ... "` and synthesize via `shared/tts.py` (`gemini-3.8-flash-tts`, `v1beta`, `timeout=90_000` ms) in 1–2 API calls.
-2. **Inspect Exact Phrase Bounds:** Run [detect_vo_bounds.py](./scripts/detect_vo_bounds.py) (`top_db=28..30`) to obtain exact `[start, end]` slice points for every beat.
-3. **Mix, Match Original Beats & Export `src/cue_map.json`:**
-   - Reuse **`~/lemo-opuscar/core/audio/sfx.py`** (`LEMO_OPUSCAR_HOME`) for 48 kHz SFX synthesis, ducking, and stem normalization, and match the original tempo (`librosa-beatsync`) and duration (`ffmpeg atempo` ~`1.08–1.18`).
-   - Prefer studio instrumental tracks via **`lyria-4` / `lyria-3.5`** (`gemini-api-dev`, `v1beta`, instrumental-only matching reference BPM/mood) whenever bespoke music elevates the reel over numpy synth loops.
-   - Mirror every original SFX hit, music duck under speech, beat-snapped concept stamp (`stamps`), `1–2` word pop subtitle (`subtitles`), and key animation trigger (`events`) into **`src/cue_map.json`**, then listen to `out/mix.wav` with `read_file`.
+1. **Content-Matched Single or Multi-Speaker Synthesis (`shared/tts.py`):** Tailor `speech_metadata.style` directly to the topic and beat tone (`synthesize_tts_parts` for solo narration using `channel_voice.json` Male/Female voices, or `synthesize_dialogue` when two speakers converse using both `voice_pqei1g66ct95` and `voice_l9knh1ndvya6`). Join matching-tone beats with `" ... ... "`.
+2. **Inspect Exact Phrase Bounds & Word-Exact ASR Alignment:** Run [detect_vo_bounds.py](./scripts/detect_vo_bounds.py) (`top_db=28..30`) for beat slices; `shared/audio_mix.py` then runs `gemini-transcribe-1` (`word_align=True`) on `vo_stem.wav` to align every subtitle pop cue directly to spoken word timestamps (`vo_amp` lip-sync envelope included).
+3. **Mix, Match Original Beats & Export Upload Assets:**
+   - Reuse **`~/lemo-opuscar/core/audio/sfx.py`** (`LEMO_OPUSCAR_HOME`) for 48 kHz SFX synthesis, ducking, and stem normalization, or generate studio instrumentals via **`lyria-4` / `lyria-3.5`** (`v1beta`).
+   - `finalize_audio_and_cues()` exports `out/mix.wav`, `subtitles.json`, `src/cue_map.json`, **`output/<slug>.srt`**, and **`output/<slug>_post.md`**, then listen to `out/mix.wav` with `read_file`.
 
 ## Stage 3 — Modular Three.js Scene Matching the Reference Lookdev
 
@@ -71,7 +73,7 @@ Implement `src/` to match the exact visual craft observed in `scratch/ref_sheet.
 ## Stage 4 — Mandatory Side-by-Side Reference Parity QA (`verify_scene.mjs`)
 
 **Never launch a full render without inspecting `scratch/ref_sheet.jpg` AND `out/verify_sheet.jpg` side-by-side in the same audit step.**
-1. Run `EPISODE=<slug> npm run build`, serve `dist/` (`npm run preview`), and run `node shared/verify_scene.mjs --episode=<slug>` (`1080×1920`, asserting `0` console/page/request errors across `EVENTS`, `STAMPS`, `VO` midpoints, and the `0.00s` vs loop-end seam, generating `episodes/<slug>/out/verify_sheet.jpg` and `episodes/<slug>/out/loop_seam.jpg`).
+1. Run `EPISODE=<slug> npm run build`, serve `dist/` (`npm run preview`), and run `node shared/verify_scene.mjs --episode=<slug> --safezone` (`1080×1920`, asserting `0` console/page/request errors across `EVENTS`, `STAMPS`, `VO` midpoints, and the `0.00s` vs loop-end seam, generating `episodes/<slug>/out/verify_sheet.jpg` with the Reels/Shorts safe-zone HUD overlay + `episodes/<slug>/out/loop_seam.jpg`). Confirm no 3D label or HUD stamp collides with the right-hand social action strip or bottom platform caption bar.
 3. Inspect `scratch/ref_sheet.jpg` + `out/verify_sheet.jpg` together via `read_file` and verify **both technical correctness AND visual detail parity**:
    - **Technical checks:** `kf_00` vs loop end parity (for loop clips), zero cropped edges, zero z-fighting/buried props, legible stamps & subtitles, bright clean character faces.
    - **Hard Reference-Parity Reject Rule (Must Pass Before `render_video.mjs`):** **Do NOT start full MP4 rendering until `out/verify_sheet.jpg` matches `scratch/ref_sheet.jpg` across all three parity axes:**
@@ -85,4 +87,4 @@ Implement `src/` to match the exact visual craft observed in `scratch/ref_sheet.
 1. Read `dur` and `fps` dynamically from `src/cue_map.json` in `shared/render_video.mjs` (`node shared/render_video.mjs --episode=<slug> --workers=4`) across `metal` (macOS) or `d3d11` (Windows).
 2. Mux with `libx264 -crf 17 -pix_fmt yuv420p`, `aac -b:a 192k -ar 48000 -shortest -movflags +faststart`.
 3. Run [audit_mp4.sh](./scripts/audit_mp4.sh) (`./scripts/audit_mp4.sh output/<slug>.mp4 out/final_audit_sheet.jpg`) **and** `12 fps` [check_parity.py](./scripts/check_parity.py) (`python ./scripts/check_parity.py output/<slug>.mp4 --ref scratch/<ref.mp4>`): confirm `0` `black_start` hits, integrated loudness around `-14` to `-17 LUFS` (`<= -0.5 dBFS` peak), `max_static_hold_s <= 2.5`, `blown_white_pct <= 8%`, inspect `loop_seam.jpg` (`0.00s` vs final frame), and inspect `out/final_audit_sheet.jpg` side-by-side with `scratch/ref_frames/ref_sheet*.jpg`.
-4. **Generate & Audit Reel Cover Thumbnail (`render_thumb.mjs`):** Define `"THUMB": {"t": <peak_hero_sec>, "kicker": "<1-2 word badge>", "title": "<2-4 word punchy headline>", "sub": "<short Malayalam sub-hook>"}` in `src/cue_map.json`, run `node shared/render_thumb.mjs --episode=<slug>`, and inspect `episodes/<slug>/out/thumb_check.jpg` via `read_file` to confirm both the `9:16` Reel cover and the `1:1` Instagram profile grid center crop (`y = 420..1500px`) keep all text and the 3D hero cleanly inside frame with zero edge clipping. *(If preparing the post for Instagram, follow up with **`ig-caption`** + **`ig-human`** for the caption/hashtags.)*
+4. **Generate & Audit Reel Cover Thumbnail + Upload Package:** Define `"THUMB": {"t": <peak_hero_sec>, "kicker": "<1-2 word badge>", "title": "<2-4 word punchy headline>", "sub": "<short Malayalam sub-hook>"}` in `src/cue_map.json`, run `node shared/render_thumb.mjs --episode=<slug>`, and inspect `episodes/<slug>/out/thumb_check.jpg` via `read_file` to confirm both the `9:16` Reel cover and the `1:1` Instagram profile grid center crop (`y = 420..1500px`) keep all text and the 3D hero cleanly inside frame with zero edge clipping. Polish `output/<slug>_post.md` using **`ig-caption`** + **`ig-human`** before uploading alongside `output/<slug>.srt`.

@@ -9,6 +9,7 @@ const epName = args.find((a) => a.startsWith('--episode='))?.split('=')[1]
   || '_starter';
 const port = Number(args.find((a) => a.startsWith('--port='))?.split('=')[1] || 4178);
 const targetCount = Math.max(6, Math.min(36, Number(args.find((a) => a.startsWith('--count='))?.split('=')[1] || 30)));
+const showSafezone = args.includes('--safezone');
 
 const candidateEp = path.resolve('episodes', epName);
 const epDir = fs.existsSync(candidateEp) ? candidateEp : path.resolve(epName);
@@ -113,7 +114,7 @@ page.on('console', (msg) => {
 page.on('pageerror', (err) => pageErrors.push(String(err)));
 page.on('requestfailed', (req) => failedRequests.push(`${req.url()}: ${req.failure()?.errorText || 'failed'}`));
 
-await page.goto(`http://127.0.0.1:${port}/?capture=1`, { waitUntil: 'networkidle' });
+await page.goto(`http://127.0.0.1:${port}/?capture=1${showSafezone ? '&safezone=1' : ''}`, { waitUntil: 'networkidle' });
 await page.waitForFunction(() => Boolean(window.__renderReady) && document.fonts.status === 'loaded');
 
 for (let i = 0; i < KEY_TIMES.length; i++) {

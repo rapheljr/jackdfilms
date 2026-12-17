@@ -54,6 +54,7 @@ export function getUIHandles() {
     thumbKicker: document.getElementById('thumb-kicker'),
     thumbTitle: document.getElementById('thumb-title'),
     thumbSub: document.getElementById('thumb-sub'),
+    safezoneGuide: document.getElementById('safezone-guide'),
   };
 }
 
@@ -191,8 +192,15 @@ export async function initStage({
   composer.addPass(new OutputPass());
 
   const ui = getUIHandles();
-  if (options.badgeText) {
-    ui.badgeTop.textContent = options.badgeText;
+  const params = new URLSearchParams(window.location.search);
+  const brand = options.brand || {};
+  if (brand.badgeBg) ui.badgeTop.style.background = brand.badgeBg;
+  if (brand.badgeBorder) ui.badgeTop.style.borderColor = brand.badgeBorder;
+  if (options.badgeText || brand.badgeText) {
+    ui.badgeTop.textContent = options.badgeText || brand.badgeText;
+  }
+  if (ui.safezoneGuide && params.get('safezone') === '1') {
+    ui.safezoneGuide.style.display = 'block';
   }
 
   const renderAt = async (tSec) => {
@@ -226,7 +234,7 @@ export async function initStage({
     ui.thumbSub.style.display = sTxt ? 'block' : 'none';
   };
 
-  const isCapture = new URLSearchParams(window.location.search).get('capture') === '1';
+  const isCapture = params.get('capture') === '1';
   if (isCapture) {
     await renderAt(0);
   }

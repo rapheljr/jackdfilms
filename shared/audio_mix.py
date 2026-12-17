@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cross-platform 48kHz audio mixing, VO tempo slicing, ducking & cue_map.json builder."""
+"""Cross-platform 48kHz audio mixing, word-exact subtitle alignment, .srt, _post.md & cue_map.json builder."""
 
 from __future__ import annotations
 
@@ -21,6 +21,7 @@ sys.path.insert(0, str(ROOT / ".agents" / "skills" / "librosa-beatsync" / "scrip
 
 import sfx  # noqa: E402
 from analyze_beats import analyze_audio  # noqa: E402
+from tts import load_env_key  # noqa: E402
 
 SR = sfx.SR  # 48000
 
@@ -104,6 +105,113 @@ def place_slices(
     return placed
 
 
+def align_words_gemini(vo_wav: Path, episode_dir: Path | None = None) -> list[dict]:
+    """Use gemini-transcribe-1 word_info offsets on the clean VO stem for exact spoken-frame subtitles."""
+    try:
+        from google import genai
+        api_key = load_env_key(episode_dir)
+    except Exception:
+        return []
+
+    client = genai.Client(api_key=api_key, http_options={"api_version": "v1beta"})
+    up = client.files.upload(file=str(vo_wav))
+    res = client.interactions.create(
+        model="gemini-transcribe-1",
+        input=[{"type": "audio", "uri": up.uri, "mime_type": up.mime_type}],
+        generation_config={
+            "transcription_config": {
+                "mode": {"type": "verbatim", "timestamp_granularities": ["word"]},
+                "language_codes": ["ml-IN", "en-IN"],
+            }
+        },
+    )
+
+    def _sec(val: str | float) -> float:
+        if isinstance(val, (int, float)):
+            return float(val)
+        return float(str(val).rstrip("s"))
+
+    words: list[dict] = []
+    d = res.model_dump(exclude_none=True)
+    for step in d.get("steps", []):
+        for item in step.get("content", []):
+            for ann in item.get("annotations", []):
+                if ann.get("type") == "word_info" and ann.get("text"):
+                    words.append({
+                        "text": ann["text"].strip(),
+                        "t0": round(_sec(ann.get("start_offset", 0)), 3),
+                        "t1": round(_sec(ann.get("end_offset", 0)), 3),
+                    })
+
+    if not words:
+        return []
+
+    grouped: list[dict] = []
+    i = 0
+    while i < len(words):
+        w0 = words[i]
+        if i + 1 < len(words):
+            w1 = words[i + 1]
+            # Group adjacent short words unless pause gap > 0.25s
+            if len(w0["text"]) + len(w1["text"]) <= 20 and (w1["t0"] - w0["t1"]) <= 0.25:
+                grouped.append({"id": f"W{len(grouped)+1:03d}", "t0": w0["t0"], "t1": w1["t1"], "text": f"{w0['text']} {w1['text']}"})
+                i += 2
+                continue
+        grouped.append({"id": f"W{len(grouped)+1:03d}", "t0": w0["t0"], "t1": w0["t1"], "text": w0["text"]})
+        i += 1
+    return grouped
+
+
+def _fmt_srt_time(sec: float) -> str:
+    ms = max(0, int(round(sec * 1000)))
+    hh, rem = divmod(ms, 3_600_000)
+    mm, rem = divmod(rem, 60_000)
+    ss, mmm = divmod(rem, 1000)
+    return f"{hh:02d}:{mm:02d}:{ss:02d},{mmm:03d}"
+
+
+def write_srt(subtitles: list[dict], out_srt: Path) -> None:
+    lines: list[str] = []
+    for idx, s in enumerate(subtitles, start=1):
+        lines.append(str(idx))
+        lines.append(f"{_fmt_srt_time(s['t0'])} --> {_fmt_srt_time(s['t1'])}")
+        lines.append(s["text"])
+        lines.append("")
+    out_srt.parent.mkdir(parents=True, exist_ok=True)
+    out_srt.write_text("\n".join(lines), encoding="utf-8")
+
+
+def write_post_bundle(episode_dir: Path, dur: float, subtitles: list[dict]) -> Path:
+    slug = episode_dir.name
+    out_md = episode_dir / "output" / f"{slug}_post.md"
+    out_md.parent.mkdir(parents=True, exist_ok=True)
+
+    hook = " ".join(s["text"] for s in subtitles[:4]) if subtitles else slug
+    sources_md = episode_dir / "SOURCES.md"
+    sources_excerpt = sources_md.read_text(encoding="utf-8")[:900] if sources_md.is_file() else "_Add verified citations in SOURCES.md_"
+
+    content = f"""# Upload Package — `{slug}` ({dur:.1f}s)
+
+## YouTube Shorts Title Ideas
+- `{hook}` — 3D Explainer #shorts #malayalam
+- എന്തുകൊണ്ടാണ് ഇത് ഇങ്ങനെ സംഭവിക്കുന്നത്? | 3D Science Kerala
+
+## Instagram Reels Caption Draft *(polish with ig-caption + ig-human before posting)*
+{hook}
+
+എന്താണ് ഇതിന് പിന്നിലെ യഥാർത്ഥ സയൻസ്? 3D കട്ട്-എവേയിൽ കണ്ടുനോക്കൂ.
+
+നിങ്ങളുടെ അഭിപ്രായം കമന്റ് ചെയ്യൂ 👇
+
+#malayalam #kerala #3dexplainer #science #engineering
+
+## Verified Sources Reference
+{sources_excerpt}
+"""
+    out_md.write_text(content, encoding="utf-8")
+    return out_md
+
+
 def finalize_audio_and_cues(
     episode_dir: Path,
     dur: float,
@@ -118,11 +226,26 @@ def finalize_audio_and_cues(
     bpm_override: float | None = None,
     fps: int = 24,
     include_vo_amp: bool = True,
+    word_align: bool = True,
 ) -> Path:
     out_dir = episode_dir / "out"
     src_dir = episode_dir / "src"
+    output_dir = episode_dir / "output"
     out_dir.mkdir(parents=True, exist_ok=True)
     src_dir.mkdir(parents=True, exist_ok=True)
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    # Save clean VO stem for exact word alignment if requested
+    vo_stem_wav = out_dir / "vo_stem.wav"
+    sf.write(str(vo_stem_wav), vo_buf.astype(np.float32), SR)
+    if word_align:
+        try:
+            aligned = align_words_gemini(vo_stem_wav, episode_dir=episode_dir)
+            if len(aligned) >= max(2, len(subtitles) // 3):
+                subtitles = aligned
+                print(f"Word-exact ASR alignment enabled ({len(subtitles)} timed cues via gemini-transcribe-1)")
+        except Exception as exc:
+            print(f"Word alignment skipped (using proportional fallback): {exc}")
 
     mus_wav = out_dir / "music_stem.wav"
     sf.write(str(mus_wav), music.astype(np.float32), SR)
@@ -155,6 +278,9 @@ def finalize_audio_and_cues(
     (episode_dir / "subtitles.json").write_text(
         json.dumps(subtitles, ensure_ascii=False, indent=2) + "\n", encoding="utf-8",
     )
+    write_srt(subtitles, output_dir / f"{episode_dir.name}.srt")
+    post_md = write_post_bundle(episode_dir, dur, subtitles)
+
     vo_amp_list: list[float] = []
     if include_vo_amp:
         vo_mono = np.mean(np.abs(vo_buf), axis=1)
@@ -180,5 +306,5 @@ def finalize_audio_and_cues(
     (src_dir / "cue_map.json").write_text(
         json.dumps(cue_map, ensure_ascii=False, indent=2) + "\n", encoding="utf-8",
     )
-    print(f"Saved {mix_wav} ({dur}s), subtitles.json ({len(subtitles)} cues), src/cue_map.json")
+    print(f"Saved {mix_wav}, subtitles.json ({len(subtitles)} cues), .srt, {post_md.name}, cue_map.json")
     return mix_wav
