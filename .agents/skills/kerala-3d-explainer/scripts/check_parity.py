@@ -7,13 +7,13 @@ import argparse
 import json
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
 
 
-def extract_probe_frames(mp4: Path, fps_sample: int = 4) -> tuple[np.ndarray, float]:
+def extract_probe_frames(mp4: Path, fps_sample: int = 12) -> tuple[np.ndarray, float]:
     """Decode grayscale+RGB downscaled frames cleanly via ffmpeg rawvideo pipe."""
     w, h = 180, 320
     cmd = [
@@ -32,7 +32,8 @@ def extract_probe_frames(mp4: Path, fps_sample: int = 4) -> tuple[np.ndarray, fl
     return arr, count / float(fps_sample)
 
 
-def analyze_video(mp4: Path, fps_sample: int = 4) -> dict:
+def analyze_video(mp4: Path, fps_sample: int = 12) -> dict:
+    t0 = time.perf_counter()
     frames, dur = extract_probe_frames(mp4, fps_sample=fps_sample)
     # Exclude bottom caption band (bottom ~24%) & top badge strip (top ~8%) for picture motion
     h = frames.shape[1]
@@ -40,8 +41,9 @@ def analyze_video(mp4: Path, fps_sample: int = 4) -> dict:
     roi = frames[:, y0:y1, :, :].astype(np.float32)
 
     diffs = np.mean(np.abs(roi[1:] - roi[:-1]), axis=(1, 2, 3))
-    # Motion active if mean per-pixel change >= 0.45 / 255 in ROI at 4 Hz sample rate
-    active = diffs >= 0.45
+    # Scale pixel delta threshold gracefully with fps so 12 Hz matches 4 Hz sensitivity
+    motion_thresh = 0.22 if fps_sample >= 10 else 0.45
+    active = diffs >= motion_thresh
     active_pct = float(np.mean(active) * 100.0)
 
     # Longest continuous static hold (camera + scene parked)
@@ -56,6 +58,9 @@ def analyze_video(mp4: Path, fps_sample: int = 4) -> dict:
             cur_hold = 0
     max_hold_s = round(max_hold / float(fps_sample), 2)
 
+    # Loop seam distance (first vs last frame ROI pixel delta)
+    loop_delta = float(np.mean(np.abs(roi[-1] - roi[0])))
+
     # Luminance & clipped highlight/shadow checks inside main ROI
     luma = 0.2126 * roi[..., 0] + 0.7152 * roi[..., 1] + 0.0722 * roi[..., 2]
     mean_luma = float(np.mean(luma))
@@ -63,20 +68,23 @@ def analyze_video(mp4: Path, fps_sample: int = 4) -> dict:
     blown_white_pct = float(np.mean(luma >= 251.0) * 100.0)
     crushed_black_pct = float(np.mean(luma <= 6.0) * 100.0)
 
-    # Near-frozen pairs (diffs < 0.12)
-    held_pct = float(np.mean(diffs < 0.12) * 100.0)
+    # Near-frozen pairs
+    held_pct = float(np.mean(diffs < (0.06 if fps_sample >= 10 else 0.12)) * 100.0)
 
     return {
         "file": str(mp4),
+        "fps_sampled": fps_sample,
         "duration_s": round(dur, 2),
         "sample_frames": int(frames.shape[0]),
         "active_motion_pct": round(active_pct, 1),
         "max_static_hold_s": max_hold_s,
         "held_frozen_pct": round(held_pct, 1),
+        "loop_seam_delta": round(loop_delta, 2),
         "mean_luma_0_255": round(mean_luma, 1),
         "p95_luma": round(p95_luma, 1),
         "blown_white_pct": round(blown_white_pct, 2),
         "crushed_black_pct": round(crushed_black_pct, 2),
+        "check_elapsed_s": round(time.perf_counter() - t0, 3),
     }
 
 
@@ -84,7 +92,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("target", type=Path, help="Rendered MP4 to audit")
     ap.add_argument("--ref", type=Path, default=None, help="Optional reference MP4 to compare against")
-    ap.add_argument("--fps", type=int, default=4, help="Sampling Hz (default 4)")
+    ap.add_argument("--fps", type=int, default=12, help="Sampling Hz (default 12)")
     args = ap.parse_args()
 
     out_m = analyze_video(args.target, fps_sample=args.fps)
