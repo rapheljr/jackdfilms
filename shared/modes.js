@@ -570,3 +570,61 @@ export function buildMotionCanvasSet(scene, cardSpecs = []) {
   scene.add(group);
   return { group, cards };
 }
+
+/**
+ * Deterministic 24fps Picture-in-Picture real-camera Talking Head card inside a 3D Canvas scene.
+ * Pre-extract frames cleanly via `python3 shared/prep_pip.py <clip.mp4> <slug>`.
+ */
+export function makeTalkingHeadPiP({
+  framePattern = '/assets/pip/demo/f_%04d.jpg',
+  totalFrames = 1,
+  fps = 24,
+  width = 2.6,
+  height = 1.9,
+  borderColor = 0x181c22,
+} = {}) {
+  const group = new THREE.Group();
+
+  const frameMesh = makeBoldExtrude(
+    makeRoundedShapeRect(width + 0.16, height + 0.16, 0.16),
+    new THREE.MeshStandardMaterial({ color: borderColor, roughness: 0.45 }),
+    0.08,
+    0.02,
+    0.032,
+    true,
+  );
+  group.add(frameMesh);
+
+  const tex = new THREE.Texture();
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.minFilter = THREE.LinearFilter;
+  const screenMat = new THREE.MeshBasicMaterial({ map: tex, color: 0xffffff });
+  const screen = new THREE.Mesh(new THREE.PlaneGeometry(width, height), screenMat);
+  screen.position.z = 0.065;
+  group.add(screen);
+
+  const cache = new Map();
+  let lastIdx = -1;
+
+  const formatUrl = (idx) => framePattern.replace('%04d', String(idx).padStart(4, '0'));
+
+  const setFrameAtTime = async (tSec) => {
+    const idx = Math.max(1, Math.min(totalFrames, Math.floor(tSec * fps) + 1));
+    if (idx === lastIdx && tex.image) return;
+    lastIdx = idx;
+    const url = formatUrl(idx);
+    if (!cache.has(url)) {
+      const img = await new Promise((resolve, reject) => {
+        const el = new Image();
+        el.onload = () => resolve(el);
+        el.onerror = reject;
+        el.src = url;
+      });
+      cache.set(url, img);
+    }
+    tex.image = cache.get(url);
+    tex.needsUpdate = true;
+  };
+
+  return { group, setFrameAtTime };
+}

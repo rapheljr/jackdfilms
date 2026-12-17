@@ -1,30 +1,33 @@
 ---
 name: kerala-3d-explainer
 description: >-
-  Recreate an exact reference Reel/Short from a video URL shot-for-shot in 9:16 3D Three.js, localized into an authentic Kerala setting and natural Kerala Malayalam narration (`gemini-3.8-flash-tts`), matching the original's lookdev, camera framing, beat timing, HUD/stamps, and SFX. Trigger whenever given a video URL to recreate or remake in a Kerala 3D style.
+  Create 9:16 3D Three.js Shorts in authentic Kerala Malayalam (`gemini-3.8-flash-tts`) — either shot-for-shot from a reference video URL OR from scratch for any topic/talking-head clip, choosing among Cutaway NPR, Outdoor Toon Story, Documentary Evidence Wall, One-Take Kerala Room, Realistic PBR Cutaway, and Talking-Head Canvas Motion modes. Trigger whenever given a video URL to recreate or asked to build an original Kerala Malayalam 3D/motion explainer Short.
 ---
 
-# Kerala 3D Reel Remake — Exact Reference URL Pipeline
+# Kerala 3D Explainer — Reference URL & Original Topic Pipeline
 
-Recreate **the exact reference video at the provided URL** shot-for-shot in Three.js (`1080×1920`), matching its lighting, shading richness, camera choreography, pacing, HUD/title stamps, SFX, and loop continuity while adapting every setting, background prop, character, and conversational voiceover into an authentic Kerala Malayalam context.
+Create **shot-for-shot reference remakes OR original topic Shorts** in Three.js (`1080×1920`), matching pro lighting, shading richness, dynamic camera choreography (`max_static_hold <= 2.5s`), HUD/title stamps, SFX, and loop continuity with authentic Kerala Malayalam narration (`channel_voice.json`) and props.
 
 Read the supporting guides alongside this workflow:
-- [malayalam-localization.md](./references/malayalam-localization.md) — Cultural prop substitution (no Western holdovers), conversational Kerala Malayalam vocabulary, `gemini-3.8-flash-tts`, `lyria-4` / `lemo-opuscar` SFX audio mix, fonts, `.compact` stamps, top badges, counters, and HUD gauges.
-- [threejs-npr-lookdev.md](./references/threejs-npr-lookdev.md) — Three.js NPR lookdev (`MeshStandardMaterial`, `RoomEnvironment` IBL, vertex-normal outlines, **`threejs-shaders`** heat/water/rim passes, **`gemini-nano-banana-3`** transparent cutouts/textures, **`pixelfx`** sprites, 9:16 horizontal FOV framing math, high-craft hardware/PCBs/cutaways, and Kerala architecture/props).
-- [visual-modes.md](./references/visual-modes.md) — Modular scene presets in `shared/modes.js` (`studio`, `outdoor`, `documentary` evidence wall, `One-Take Kerala Room`, `pbr` physical glass/metal cutaway, and `canvas` UI cards).
+- [malayalam-localization.md](./references/malayalam-localization.md) — Cultural prop substitution (no Western holdovers), conversational Kerala Malayalam vocabulary, `gemini-3.8-flash-tts` (`channel_voice.json`), `lyria-4` / `lemo-opuscar` SFX audio mix, fonts, `.compact` stamps, top badges, counters, and HUD gauges.
+- [threejs-npr-lookdev.md](./references/threejs-npr-lookdev.md) — Three.js NPR lookdev (`MeshStandardMaterial`, `RoomEnvironment` IBL, vertex-normal outlines, **`threejs-shaders`** / `shared/shaders.js` water & fire passes, **`gemini-nano-banana-3`** transparent cutouts/textures, **`pixelfx`** sprites, 9:16 horizontal FOV framing math, high-craft hardware/PCBs/cutaways, and Kerala architecture/props).
+- [visual-modes.md](./references/visual-modes.md) — Modular scene presets in `shared/modes.js` (`studio`, `outdoor`, `documentary` evidence wall, `One-Take Kerala Room`, `pbr` physical glass/metal cutaway, `canvas` UI cards + `makeTalkingHeadPiP`).
 
 ---
 
-## Stage 0 — Reference Video Deconstruction (Required First Step)
+## Stage 0 — Dual-Track Entry (Reference URL OR Original Topic)
 
-**Never start modeling or scripting before inspecting the URL's video and audio frame-by-frame.**
+Choose **Track A** if given a reference video URL, or **Track B** if given a topic, article, or talking-head video clip:
 
+### Track A — Reference Video Deconstruction (When Given a URL)
 1. **Fetch & Inspect Video + Transcript:** Run `watch` (with Gemini continuous video mode when available) or `yt-dlp` to capture the reference MP4 and verbatim transcript (`gemini-transcribe-1`).
 2. **Generate Cut-Aware Contact Sheets (`extract_ref.py`):** Run [extract_ref.py](./scripts/extract_ref.py) (`python .agents/skills/kerala-3d-explainer/scripts/extract_ref.py <ref.mp4> scratch/ref_frames`) to extract every FFmpeg `scdet` camera cut, shot midpoint, and `1 fps` floor without flooding context (plus `--burst <start> <dur> --burst-fps 6` for ultra-fast micro-beats), then view `scratch/ref_frames/ref_sheet*.jpg` with `read_file`.
-3. **Extract the Exact Visual, Beat & Micro-Detail Blueprint from `ref_sheet.jpg`:**
-   - **Lookdev Profile:** Key-to-fill brightness ratio, warm vs. cool daylight/night palette, shading softness (soft wrapped clay/PBR vs. stepped cel), outline stroke thickness, bloom accents, ground foliage/prop density, and sky/background depth.
-   - **Shot-by-Shot Cue Sheet (`0.00s` -> end):** List every camera angle/cut, hero pose/expression, cutaway/reveal mechanic, stacked title stamp, top badge/counter (`>>`, `⏱ SLOW MOTION`, numeric rate counters), HUD bar, SFX hit, and whether the ending loops seamlessly back into frame `0`.
-   - **Mandatory Stage 0 Micro-Detail & Secondary-Prop Inventory (Required Gate Before Audio or Code):** For **every** shot, enumerate visible secondary geometry and VFX before writing any script or scene file: fasteners/rivets/pins, slots/grooves/serrations, helical/zigzag springs, surface hatching/decals, particle/bubble clusters (e.g., dust, combustion bubbles, fizz, sparks), comic impact/speed ticks, and curved vs. chamfered silhouettes. Do **not** start Stage 2 audio or Stage 3 scene code until every shot's micro-detail checklist is written out.
+3. **Extract Lookdev, Cue Sheet & Micro-Detail Inventory:** Document lighting contrast, shading style, outline thickness, every shot beat (`0.00s` -> end), and the **Mandatory Stage 0 Micro-Detail & Secondary-Prop Inventory** (fasteners/pins, slots/serrations, coil springs, surface hatches, particle/bubble clusters, comic impact ticks, and curved/chamfered contours) before writing audio or code.
+
+### Track B — Original Topic / Talking-Head Canvas Blueprint (When No URL Is Given)
+1. **Pick Visual Mode from [visual-modes.md](./references/visual-modes.md):** Match format to subject (`pbr` for flagship hardware, `documentary` for history/mysteries, `outdoor` for true stories/towns, `studio` for inside-machine cutaways, `canvas` + optional `shared/prep_pip.py` `makeTalkingHeadPiP` when pairing a real speaker clip with floating 3D cards/diagrams).
+2. **Structure Viral Retention Beats (`30–65s`):** Map **Hook** (surprising claim in `0–3s`) -> **Setup** -> **2–3 Escalation Beats** (camera shifts every `~2.0–2.5s`) -> **Payoff / Science Why** -> **Loop Callback** back into `0.00s`.
+3. **Write Shot-by-Shot Micro-Detail Inventory:** Before running Stage 2 audio or Stage 3 code, write the explicit secondary-prop & VFX checklist for every planned shot (fasteners, scatter, dual-layer instanced bubbles, `water`/`fire` shaders, lip-sync triggers via `vo_amp`).
 
 ## Stage 1 — Shot-for-Shot Kerala Localization & Cultural Prop Audit
 
@@ -36,8 +39,8 @@ Read the supporting guides alongside this workflow:
 
 Create every new episode inside **`episodes/<slug>/`** containing ONLY the episode's unique files (`audio.py`, `src/world.js`, `src/timeline.js`, plus optional episode shaders/textures). **Never copy `package.json`, `node_modules`, fonts, `index.html`, `render_video.mjs`, or `verify_scene.mjs` per episode** — reuse the cross-platform root toolkit:
 - `shared/tts.py` & `shared/audio_mix.py` — Gemini 3.8 TTS (`channel_voice.json`, Windows/Mac safe, zero `SIGALRM`) + 48 kHz ducked/loudnorm audio mixer
-- `shared/engine.js` & `shared/lookdev.js` — `RoomEnvironment`, MSAA Bloom, HUD/thumb bindings (`await createWorld` async-safe), `makeBoldExtrude`, `makeDualBubbleInstanced`, `makeCharacterCard`, `makeGroundScatter`, and cached `loadStyledGLB`
-- `shared/fetch_kenney.py` — on-demand Kenney CC0 `.glb` pack downloader (`python shared/fetch_kenney.py <pack-slug> --filter <name>`, extracted into gitignored `public/assets/kenney/`)
+- `shared/engine.js`, `shared/lookdev.js`, `shared/modes.js` & `shared/shaders.js` — `RoomEnvironment` / HDR Softbox IBL, MSAA Bloom/DoF, HUD/thumb bindings (`await createWorld` & `await applyTimeline` async-safe), `makeBoldExtrude`, `makeDualBubbleInstanced`, `makeCharacterCard` (with `vo_amp` lip-sync via `sampleVOAmp`), `makeTalkingHeadPiP`, `createWaterShaderMaterial`, `createFireShaderMaterial`, `makeGroundScatter`, and cached `loadStyledGLB`
+- `shared/fetch_kenney.py` & `shared/prep_pip.py` — on-demand Kenney CC0 `.glb` pack downloader + deterministic `24 fps` real-video PiP frame extractor (`public/assets/pip/`)
 - `shared/verify_scene.mjs` & `shared/render_video.mjs` — parameterized (`EPISODE=<slug>` / `--episode=<slug>`), auto-selecting `metal` (Mac) or `d3d11` (Windows) ANGLE WebGL
 
 ---

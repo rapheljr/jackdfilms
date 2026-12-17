@@ -310,7 +310,7 @@ export function makeCharacterCard({
 } = {}) {
   const [c, ctx] = makeCanvas(256, 420);
 
-  const draw = (expr) => {
+  const draw = (expr, mouthOpen = 0) => {
     ctx.clearRect(0, 0, 256, 420);
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
@@ -391,7 +391,14 @@ export function makeCharacterCard({
     ctx.strokeStyle = '#181c22';
     ctx.lineWidth = 7;
     ctx.beginPath();
-    if (expr === 'shocked') {
+    const mo = Math.max(0, Math.min(1, mouthOpen));
+    if (mo > 0.14 && expr !== 'blink') {
+      // Lip-sync talking mouth oval scaled by live speech energy
+      ctx.ellipse(128, 114, 13, 5 + mo * 10, 0, 0, Math.PI * 2);
+      ctx.fillStyle = '#781f1a';
+      ctx.fill();
+      ctx.stroke();
+    } else if (expr === 'shocked') {
       ctx.arc(128, 114, 11, 0, Math.PI * 2);
       ctx.fillStyle = '#781f1a';
       ctx.fill();
@@ -415,7 +422,8 @@ export function makeCharacterCard({
     }
   };
 
-  draw(expression);
+  let lastKey = `${expression}:0`;
+  draw(expression, 0);
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   const w = height * (256 / 420);
@@ -430,11 +438,26 @@ export function makeCharacterCard({
   });
   const mesh = new THREE.Mesh(geo, mat);
   mesh.castShadow = true;
-  mesh.userData.setExpression = (expr) => {
-    draw(expr);
+  mesh.userData.setExpression = (expr, mouthOpen = 0) => {
+    const q = Math.round(Math.max(0, Math.min(1, mouthOpen)) * 4) / 4;
+    const key = `${expr}:${q}`;
+    if (key === lastKey) return;
+    lastKey = key;
+    draw(expr, q);
     tex.needsUpdate = true;
   };
   return mesh;
+}
+
+/**
+ * Sample 24 Hz normalized VO amplitude envelope from cueMap.vo_amp (0..1) for character lip-sync.
+ */
+export function sampleVOAmp(t, cueMap) {
+  const arr = cueMap?.vo_amp;
+  if (!Array.isArray(arr) || !arr.length) return 0;
+  const fps = cueMap.fps || 24;
+  const idx = Math.max(0, Math.min(arr.length - 1, Math.floor(t * fps)));
+  return arr[idx] || 0;
 }
 
 /**

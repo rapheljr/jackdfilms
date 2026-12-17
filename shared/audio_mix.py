@@ -117,6 +117,7 @@ def finalize_audio_and_cues(
     events: dict[str, float],
     bpm_override: float | None = None,
     fps: int = 24,
+    include_vo_amp: bool = True,
 ) -> Path:
     out_dir = episode_dir / "out"
     src_dir = episode_dir / "src"
@@ -154,6 +155,18 @@ def finalize_audio_and_cues(
     (episode_dir / "subtitles.json").write_text(
         json.dumps(subtitles, ensure_ascii=False, indent=2) + "\n", encoding="utf-8",
     )
+    vo_amp_list: list[float] = []
+    if include_vo_amp:
+        vo_mono = np.mean(np.abs(vo_buf), axis=1)
+        hop = max(1, int(round(SR / float(fps))))
+        n_frames = int(round(dur * fps))
+        raw_env = [
+            float(np.mean(vo_mono[i * hop : min(len(vo_mono), (i + 1) * hop)]))
+            for i in range(n_frames)
+        ]
+        max_v = max(1e-5, float(np.percentile(raw_env, 98)) if raw_env else 1.0)
+        vo_amp_list = [round(min(1.0, v / max_v), 2) for v in raw_env]
+
     cue_map = {
         "duration": dur,
         "fps": fps,
@@ -162,6 +175,7 @@ def finalize_audio_and_cues(
         "VO": {k: [round(v[0], 3), round(v[1], 3)] for k, v in placed.items()},
         "STAMPS": stamps,
         "EVENTS": events,
+        **({"vo_amp": vo_amp_list} if vo_amp_list else {}),
     }
     (src_dir / "cue_map.json").write_text(
         json.dumps(cue_map, ensure_ascii=False, indent=2) + "\n", encoding="utf-8",

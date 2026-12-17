@@ -195,19 +195,19 @@ export async function initStage({
     ui.badgeTop.textContent = options.badgeText;
   }
 
-  const renderAt = (tSec) => {
+  const renderAt = async (tSec) => {
     const t = ((Number(tSec) || 0) % duration + duration) % duration;
     resetUI(ui);
-    applyTimeline(t, world, camera, ui, cueMap);
+    await applyTimeline(t, world, camera, ui, cueMap);
     syncSubtitle(t, subtitles, ui);
     composer.render();
   };
 
-  window.setTime = (tSec) => renderAt(tSec);
+  window.setTime = async (tSec) => renderAt(tSec);
   window.getDuration = () => duration;
-  window.setThumb = ({ t, title, sub, kicker } = {}) => {
+  window.setThumb = async ({ t, title, sub, kicker } = {}) => {
     const tThumb = t ?? cueMap.THUMB?.t ?? duration * 0.4;
-    renderAt(tThumb);
+    await renderAt(tThumb);
     // Clean clutter from video HUD immediately (bypass CSS opacity transition)
     ui.badgeTop.style.display = 'none';
     ui.stampMain.style.display = 'none';
@@ -228,13 +228,13 @@ export async function initStage({
 
   const isCapture = new URLSearchParams(window.location.search).get('capture') === '1';
   if (isCapture) {
-    renderAt(0);
+    await renderAt(0);
   }
   window.__renderReady = true;
   if (!isCapture) {
     const t0 = performance.now();
-    const tick = (now) => {
-      renderAt((now - t0) / 1000);
+    const tick = async (now) => {
+      await renderAt((now - t0) / 1000);
       requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
