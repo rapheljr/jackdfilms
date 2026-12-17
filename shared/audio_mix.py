@@ -181,31 +181,47 @@ def write_srt(subtitles: list[dict], out_srt: Path) -> None:
     out_srt.write_text("\n".join(lines), encoding="utf-8")
 
 
-def write_post_bundle(episode_dir: Path, dur: float, subtitles: list[dict]) -> Path:
+def write_post_bundle(
+    episode_dir: Path,
+    dur: float,
+    subtitles: list[dict],
+    tags: list[str] | None = None,
+    genre_label: str | None = None,
+) -> Path:
     slug = episode_dir.name
     out_md = episode_dir / "output" / f"{slug}_post.md"
     out_md.parent.mkdir(parents=True, exist_ok=True)
 
+    brand_file = ROOT / "brand.json"
+    brand = json.loads(brand_file.read_text(encoding="utf-8")) if brand_file.is_file() else {}
+    handle = brand.get("handle", "@jackdfilms")
+    channel_name = brand.get("name", "JackdFilms")
+    label = genre_label or "Malayalam 3D Story"
+    tag_line = " ".join(
+        t if t.startswith("#") else f"#{t}"
+        for t in (tags or ["malayalam", "kerala", "3d", "shorts", "explainer"])
+    )
+
     hook = " ".join(s["text"] for s in subtitles[:4]) if subtitles else slug
     sources_md = episode_dir / "SOURCES.md"
-    sources_excerpt = sources_md.read_text(encoding="utf-8")[:900] if sources_md.is_file() else "_Add verified citations in SOURCES.md_"
+    sources_excerpt = sources_md.read_text(encoding="utf-8")[:900] if sources_md.is_file() else "_Add verified citations or Creative/Opinion note in SOURCES.md_"
 
     content = f"""# Upload Package — `{slug}` ({dur:.1f}s)
 
 ## YouTube Shorts Title Ideas
-- `{hook}` — 3D Explainer #shorts #malayalam
-- എന്തുകൊണ്ടാണ് ഇത് ഇങ്ങനെ സംഭവിക്കുന്നത്? | 3D Science Kerala
+- `{hook}` — {channel_name} ({label}) #shorts #malayalam
+- എന്തുകൊണ്ടാണ് ഇത് ഇങ്ങനെ സംഭവിച്ചത്? | {channel_name} Malayalam
 
 ## Instagram Reels Caption Draft *(polish with ig-caption + ig-human before posting)*
 {hook}
 
-എന്താണ് ഇതിന് പിന്നിലെ യഥാർത്ഥ സയൻസ്? 3D കട്ട്-എവേയിൽ കണ്ടുനോക്കൂ.
+ഇതിന്റെ മുഴുവൻ കഥയും കാരണവും 3D-യിൽ കണ്ടുനോക്കൂ ({handle}).
 
 നിങ്ങളുടെ അഭിപ്രായം കമന്റ് ചെയ്യൂ 👇
 
-#malayalam #kerala #3dexplainer #science #engineering
+{tag_line}
 
-## Verified Sources Reference
+## Verified Sources / Notes
 {sources_excerpt}
 """
     out_md.write_text(content, encoding="utf-8")
@@ -227,6 +243,8 @@ def finalize_audio_and_cues(
     fps: int = 24,
     include_vo_amp: bool = True,
     word_align: bool = True,
+    post_tags: list[str] | None = None,
+    post_genre: str | None = None,
 ) -> Path:
     out_dir = episode_dir / "out"
     src_dir = episode_dir / "src"
@@ -279,7 +297,7 @@ def finalize_audio_and_cues(
         json.dumps(subtitles, ensure_ascii=False, indent=2) + "\n", encoding="utf-8",
     )
     write_srt(subtitles, output_dir / f"{episode_dir.name}.srt")
-    post_md = write_post_bundle(episode_dir, dur, subtitles)
+    post_md = write_post_bundle(episode_dir, dur, subtitles, tags=post_tags, genre_label=post_genre)
 
     vo_amp_list: list[float] = []
     if include_vo_amp:

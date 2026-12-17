@@ -194,8 +194,14 @@ export async function initStage({
   const ui = getUIHandles();
   const params = new URLSearchParams(window.location.search);
   const brand = options.brand || {};
-  if (brand.badgeBg) ui.badgeTop.style.background = brand.badgeBg;
-  if (brand.badgeBorder) ui.badgeTop.style.borderColor = brand.badgeBorder;
+  const badgeBg = options.badgeBg || brand.badgeBg;
+  const badgeBorder = options.badgeBorder || brand.badgeBorder;
+  const badgeColor = options.badgeColor || brand.badgeColor;
+  const accentHex = options.accentHex || brand.accentHex;
+  if (badgeBg) ui.badgeTop.style.background = badgeBg;
+  if (badgeBorder) ui.badgeTop.style.borderColor = badgeBorder;
+  if (badgeColor) ui.badgeTop.style.color = badgeColor;
+  if (accentHex) document.documentElement.style.setProperty('--brand-accent', accentHex);
   if (options.badgeText || brand.badgeText) {
     ui.badgeTop.textContent = options.badgeText || brand.badgeText;
   }
